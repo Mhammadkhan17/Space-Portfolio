@@ -310,7 +310,7 @@ export class FrameUBO {
     data[40] = frame.scrollStation;
     data[41] = frame.focusIndex;
     data[42] = frame.bodyCount;
-    data[43] = 0;
+    data[43] = frame.reducedMotion;
 
     gl.bindBuffer(gl.UNIFORM_BUFFER, this.buffer);
     gl.bufferSubData(gl.UNIFORM_BUFFER, 0, data);

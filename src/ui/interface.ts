@@ -24,6 +24,8 @@ export interface PortfolioUiOptions {
   readonly indenter: IndenterController;
   readonly a11y: A11yHandle;
   readonly onFocusProject?: (index: number) => void;
+  readonly setReducedMotion?: (enabled: boolean) => void;
+  readonly initialReducedMotion?: boolean;
 }
 
 export interface PortfolioUi {
@@ -204,7 +206,15 @@ function buildTraceChart(): TraceChart {
 }
 
 export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
-  const { root, manifest, compiled, indenter, a11y } = options;
+  const {
+    root,
+    manifest,
+    compiled,
+    indenter,
+    a11y,
+    setReducedMotion,
+    initialReducedMotion,
+  } = options;
   const canvas = indenter.canvas;
   const controller = new AbortController();
   const { signal } = controller;
@@ -300,9 +310,33 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
     "Scroll into the galaxy. Hover a world to inspect it. Click a world to open its live demo.",
   );
 
-  stage.append(markerLayer, index, detail, hint);
+  let reducedMotionEnabled = initialReducedMotion ?? false;
+  let hoverPosition = { x: 0, y: 0 };
+
+  const scrollProgress = el("div", "scroll-progress");
+  const worldBadge = el("div", "world-badge");
+  const bodyTooltip = el("div", "body-tooltip");
+  const reducedMotionToggle = el("button", "reduced-motion-toggle");
+  const fallbackList = el("div", "fallback-list");
+
+  stage.append(markerLayer, index, detail, hint, scrollProgress, worldBadge, bodyTooltip);
   shell.append(masthead, stage);
   root.replaceChildren(grid, shell);
+
+  reducedMotionToggle.type = "button";
+  reducedMotionToggle.setAttribute("aria-pressed", reducedMotionEnabled ? "true" : "false");
+  reducedMotionToggle.textContent = reducedMotionEnabled
+    ? "Disable reduced motion"
+    : "Enable reduced motion";
+  masthead.append(reducedMotionToggle);
+  reducedMotionToggle.addEventListener("click", () => {
+    reducedMotionEnabled = !reducedMotionEnabled;
+    setReducedMotion?.(reducedMotionEnabled);
+    reducedMotionToggle.textContent = reducedMotionEnabled
+      ? "Disable reduced motion"
+      : "Enable reduced motion";
+    reducedMotionToggle.setAttribute("aria-pressed", reducedMotionEnabled ? "true" : "false");
+  });
 
   const markers: MarkerBinding[] = [];
   const indexBindings: IndexBinding[] = [];
@@ -321,7 +355,6 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
   let disposed = false;
   let viewportState: Viewport | null = null;
   let cameraState: CameraView = { x: 0, y: 0, tilt: 0, zoom: 1, station: 0 };
-
   const bodyAt = (clientX: number, clientY: number): number => {
     if (
       viewportState === null ||
@@ -643,6 +676,7 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
       if (hoverCloseTimer !== 0 && index < 0) {
         return;
       }
+      hoverPosition = index >= 0 ? { x: event.clientX, y: event.clientY } : { x: 0, y: 0 };
       setHover(index);
     },
     { passive: true, signal },
@@ -805,6 +839,41 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
       cameraState = camera;
       viewportState = viewport;
       updateMarkers(runtime, viewport, time, camera);
+
+      const totalStations = Math.max(1, manifest.projects.length);
+      const progress = clamp(camera.station / totalStations, 0, 1);
+      scrollProgress.style.width = `${progress * 100}%`;
+
+      const focusIndex = focusIndexForStation(
+        camera.station,
+        manifest.projects.length,
+      );
+      worldBadge.textContent =
+        focusIndex >= 0 && focusIndex < manifest.projects.length
+          ? `Focused world: ${manifest.projects[focusIndex]!.title}`
+          : "Galaxy";
+
+      if (hoverIndex >= 0 && hoverIndex < manifest.projects.length) {
+        const project = manifest.projects[hoverIndex]!;
+        bodyTooltip.textContent = project.title;
+        bodyTooltip.style.display = "block";
+        bodyTooltip.style.left = `${hoverPosition.x}px`;
+        bodyTooltip.style.top = `${hoverPosition.y}px`;
+      } else {
+        bodyTooltip.style.display = "none";
+      }
+
+      fallbackList.replaceChildren(
+        ...manifest.projects
+          .filter(
+            (project) =>
+              project.links.every(
+                (link) => resolveOpenableHref(link.href) === null,
+              ),
+          )
+          .map((project) => el("span", "fallback-list__item", project.title)),
+      );
+
       if (activeIndex >= 0) {
         updateTelemetry(runtime, activeIndex, time);
       }

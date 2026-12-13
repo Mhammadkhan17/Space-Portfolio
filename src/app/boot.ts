@@ -223,7 +223,7 @@ export function bootApp(options: BootOptions): AppHandle {
   gl.disable(gl.SCISSOR_TEST);
   gl.clearColor(CLEAR_R, CLEAR_G, CLEAR_B, CLEAR_A);
 
-  const reducedMotion =
+  let reducedMotion =
     typeof window.matchMedia === "function" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const settlingSeconds = reducedMotion ? 0 : manifest.specimen.settlingSeconds;
@@ -270,6 +270,11 @@ export function bootApp(options: BootOptions): AppHandle {
     scrollStation: 0,
     focusIndex: 0,
     bodyCount: compiled.projectCount,
+  };
+
+  const setReducedMotion = (enabled: boolean): void => {
+    reducedMotion = enabled;
+    frameState.reducedMotion = enabled ? 1 : 0;
   };
 
   const viewport = new ViewportTracker(canvas, (next) => {
@@ -464,6 +469,8 @@ export function bootApp(options: BootOptions): AppHandle {
     indenter,
     a11y,
     onFocusProject: scrollToStation,
+    setReducedMotion,
+    initialReducedMotion: reducedMotion,
   });
   const scheduler = new FixedStepScheduler();
   let frameId = 0;
@@ -595,6 +602,7 @@ export function bootApp(options: BootOptions): AppHandle {
       frameState.cameraY = cameraView.y;
       frameState.cameraTilt = cameraView.tilt;
       frameState.cameraZoom = cameraView.zoom;
+      frameState.reducedMotion = reducedMotion ? 1 : 0;
       frameState.scrollStation = cameraView.station;
       frameState.focusIndex = focusIndex;
       frameState.bodyCount = compiled.projectCount;
@@ -615,6 +623,7 @@ export function bootApp(options: BootOptions): AppHandle {
     frameState.cameraY = cameraView.y;
     frameState.cameraTilt = cameraView.tilt;
     frameState.cameraZoom = cameraView.zoom;
+    frameState.reducedMotion = reducedMotion ? 1 : 0;
     frameState.scrollStation = cameraView.station;
     frameState.focusIndex = focusIndex;
     frameState.bodyCount = compiled.projectCount;

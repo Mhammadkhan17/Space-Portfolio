@@ -833,7 +833,7 @@ class FrameUBO {
     data[40] = frame.scrollStation;
     data[41] = frame.focusIndex;
     data[42] = frame.bodyCount;
-    data[43] = 0;
+    data[43] = frame.reducedMotion;
     gl.bindBuffer(gl.UNIFORM_BUFFER, this.buffer);
     gl.bufferSubData(gl.UNIFORM_BUFFER, 0, data);
     gl.bindBuffer(gl.UNIFORM_BUFFER, null);
@@ -1766,12 +1766,13 @@ void main() {
   color += vec3(0.68, 0.82, 1.0) * s2 * 0.62;
   color += vec3(0.05, 0.045, 0.085) * exp(-abs(p.y + 0.16) * 3.0) * 0.8;
 
-  float spin = time * 0.035;
+  float reducedMotion = uFrame.scene.w > 0.5 ? 1.0 : 0.0;
+  float spin = time * (1.0 - reducedMotion) * 0.035;
   float cs = cos(spin);
   float sn = sin(spin);
   vec2 galaxyP = mat2(cs, -sn, sn, cs) * p;
   galaxyP.y *= 1.55;
-  float galaxyZoom = 1.0 + smoothstep(0.0, 0.94, introEase) * 1.8;
+  float galaxyZoom = 1.0 + (1.0 - reducedMotion) * smoothstep(0.0, 0.94, introEase) * 1.8;
   float zoomAtten = 1.0 / (1.0 + galaxyZoom * 0.7);
   vec2 gz = galaxyP / galaxyZoom;
   float gr = length(gz);
@@ -2189,7 +2190,15 @@ function buildTraceChart() {
   return { figure, trace, caption };
 }
 function installPortfolioUi(options) {
-  const { root, manifest, compiled, indenter, a11y } = options;
+  const {
+    root,
+    manifest,
+    compiled,
+    indenter,
+    a11y,
+    setReducedMotion,
+    initialReducedMotion
+  } = options;
   const canvas = indenter.canvas;
   const controller = new AbortController;
   const { signal } = controller;
@@ -2250,9 +2259,26 @@ function installPortfolioUi(options) {
   actions.append(linkActions, nextButton);
   detail.append(closeButton, title, role, state, summary, outcome, stack, details, signals, actions);
   const hint = el("p", "stage-hint", "Scroll into the galaxy. Hover a world to inspect it. Click a world to open its live demo.");
-  stage.append(markerLayer, index, detail, hint);
+  let reducedMotionEnabled = initialReducedMotion ?? false;
+  let hoverPosition = { x: 0, y: 0 };
+  const scrollProgress = el("div", "scroll-progress");
+  const worldBadge = el("div", "world-badge");
+  const bodyTooltip = el("div", "body-tooltip");
+  const reducedMotionToggle = el("button", "reduced-motion-toggle");
+  const fallbackList = el("div", "fallback-list");
+  stage.append(markerLayer, index, detail, hint, scrollProgress, worldBadge, bodyTooltip);
   shell.append(masthead, stage);
   root.replaceChildren(grid, shell);
+  reducedMotionToggle.type = "button";
+  reducedMotionToggle.setAttribute("aria-pressed", reducedMotionEnabled ? "true" : "false");
+  reducedMotionToggle.textContent = reducedMotionEnabled ? "Disable reduced motion" : "Enable reduced motion";
+  masthead.append(reducedMotionToggle);
+  reducedMotionToggle.addEventListener("click", () => {
+    reducedMotionEnabled = !reducedMotionEnabled;
+    setReducedMotion?.(reducedMotionEnabled);
+    reducedMotionToggle.textContent = reducedMotionEnabled ? "Disable reduced motion" : "Enable reduced motion";
+    reducedMotionToggle.setAttribute("aria-pressed", reducedMotionEnabled ? "true" : "false");
+  });
   const markers = [];
   const indexBindings = [];
   const tracePoints = [];
@@ -2519,6 +2545,7 @@ function installPortfolioUi(options) {
     if (hoverCloseTimer !== 0 && index2 < 0) {
       return;
     }
+    hoverPosition = index2 >= 0 ? { x: event.clientX, y: event.clientY } : { x: 0, y: 0 };
     setHover(index2);
   }, { passive: true, signal });
   window.addEventListener("keydown", (event) => {
@@ -2608,6 +2635,21 @@ function installPortfolioUi(options) {
       cameraState = camera;
       viewportState = viewport;
       updateMarkers(runtime, viewport, time, camera);
+      const totalStations = Math.max(1, manifest.projects.length);
+      const progress = clamp(camera.station / totalStations, 0, 1);
+      scrollProgress.style.width = `${progress * 100}%`;
+      const focusIndex = focusIndexForStation(camera.station, manifest.projects.length);
+      worldBadge.textContent = focusIndex >= 0 && focusIndex < manifest.projects.length ? `Focused world: ${manifest.projects[focusIndex].title}` : "Galaxy";
+      if (hoverIndex >= 0 && hoverIndex < manifest.projects.length) {
+        const project = manifest.projects[hoverIndex];
+        bodyTooltip.textContent = project.title;
+        bodyTooltip.style.display = "block";
+        bodyTooltip.style.left = `${hoverPosition.x}px`;
+        bodyTooltip.style.top = `${hoverPosition.y}px`;
+      } else {
+        bodyTooltip.style.display = "none";
+      }
+      fallbackList.replaceChildren(...manifest.projects.filter((project) => project.links.every((link) => resolveOpenableHref(link.href) === null)).map((project) => el("span", "fallback-list__item", project.title)));
       if (activeIndex >= 0) {
         updateTelemetry(runtime, activeIndex, time);
       }
@@ -3045,7 +3087,7 @@ function bootApp(options) {
   gl.disable(gl.CULL_FACE);
   gl.disable(gl.SCISSOR_TEST);
   gl.clearColor(CLEAR_R, CLEAR_G, CLEAR_B, CLEAR_A);
-  const reducedMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let reducedMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const settlingSeconds = reducedMotion ? 0 : manifest.specimen.settlingSeconds;
   const frameState = {
     renderWidth: 1,
@@ -3089,6 +3131,10 @@ function bootApp(options) {
     scrollStation: 0,
     focusIndex: 0,
     bodyCount: compiled.projectCount
+  };
+  const setReducedMotion = (enabled) => {
+    reducedMotion = enabled;
+    frameState.reducedMotion = enabled ? 1 : 0;
   };
   const viewport = new ViewportTracker(canvas, (next) => {
     gl.viewport(0, 0, next.pixelWidth, next.pixelHeight);
@@ -3232,7 +3278,9 @@ function bootApp(options) {
     compiled,
     indenter,
     a11y,
-    onFocusProject: scrollToStation
+    onFocusProject: scrollToStation,
+    setReducedMotion,
+    initialReducedMotion: reducedMotion
   });
   const scheduler = new FixedStepScheduler;
   let frameId = 0;
@@ -3338,6 +3386,7 @@ function bootApp(options) {
       frameState.cameraY = cameraView.y;
       frameState.cameraTilt = cameraView.tilt;
       frameState.cameraZoom = cameraView.zoom;
+      frameState.reducedMotion = reducedMotion ? 1 : 0;
       frameState.scrollStation = cameraView.station;
       frameState.focusIndex = focusIndex;
       frameState.bodyCount = compiled.projectCount;
@@ -3357,6 +3406,7 @@ function bootApp(options) {
     frameState.cameraY = cameraView.y;
     frameState.cameraTilt = cameraView.tilt;
     frameState.cameraZoom = cameraView.zoom;
+    frameState.reducedMotion = reducedMotion ? 1 : 0;
     frameState.scrollStation = cameraView.station;
     frameState.focusIndex = focusIndex;
     frameState.bodyCount = compiled.projectCount;

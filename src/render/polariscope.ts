@@ -158,12 +158,13 @@ void main() {
   color += vec3(0.68, 0.82, 1.0) * s2 * 0.62;
   color += vec3(0.05, 0.045, 0.085) * exp(-abs(p.y + 0.16) * 3.0) * 0.8;
 
-  float spin = time * 0.035;
+  float reducedMotion = uFrame.scene.w > 0.5 ? 1.0 : 0.0;
+  float spin = time * (1.0 - reducedMotion) * 0.035;
   float cs = cos(spin);
   float sn = sin(spin);
   vec2 galaxyP = mat2(cs, -sn, sn, cs) * p;
   galaxyP.y *= 1.55;
-  float galaxyZoom = 1.0 + smoothstep(0.0, 0.94, introEase) * 1.8;
+  float galaxyZoom = 1.0 + (1.0 - reducedMotion) * smoothstep(0.0, 0.94, introEase) * 1.8;
   float zoomAtten = 1.0 / (1.0 + galaxyZoom * 0.7);
   vec2 gz = galaxyP / galaxyZoom;
   float gr = length(gz);

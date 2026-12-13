@@ -1157,6 +1157,80 @@ a {
   }
 }
 
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--slate), var(--paper));
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.world-badge {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 12px;
+  background: var(--glass);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--paper);
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.body-tooltip {
+  position: fixed;
+  transform: translate(-50%, -120%);
+  padding: 6px 10px;
+  background: var(--glass);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  font-size: 10px;
+  color: var(--paper);
+  pointer-events: none;
+  display: none;
+  z-index: 1000;
+}
+
+.reduced-motion-toggle {
+  position: relative;
+  z-index: 1000;
+  pointer-events: auto;
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 6px 10px;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--paper);
+  cursor: pointer;
+}
+
+.fallback-list {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  background: var(--glass);
+  z-index: 1000;
+}
+
+.fallback-list__item {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--paper-dim);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

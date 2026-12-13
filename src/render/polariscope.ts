@@ -198,9 +198,7 @@ void main() {
   color += galaxy * galaxyFade;
 
   float transition = smoothstep(0.5, 0.75, introEase) * (1.0 - smoothstep(0.75, 0.95, introEase));
-  float flashDist = length(p);
-  float flash = exp(-flashDist * flashDist * 25.0) * transition * 0.9;
-  color += vec3(1.0) * flash;
+  color += vec3(1.0) * transition * 0.9;
 
   int count = clamp(int(uFrame.scene.z + 0.5), 0, 8);
   ivec2 size = ivec2(uFrame.grid.xy);
@@ -226,6 +224,7 @@ void main() {
     float opacity = shape.w;
     float focus = clamp(look.z, 0.0, 1.0);
     vec2 domainUv = clamp(bodyDomain.xy + nrm * bodyDomain.zw, vec2(0.002), vec2(0.998));
+    vec4 stressSample = bicubic(uStress, domainUv, size);
     float N = bicubic(uInvariants, domainUv, size).x;
 
     vec3 normal = vec3(nrm, sqrt(max(0.0, 1.0 - min(1.0, dist * dist))));
@@ -237,6 +236,7 @@ void main() {
 
     vec3 body = tint.rgb * (0.10 + 0.34 * diffuse);
     body += tint.rgb * fresnel * (0.55 + 0.35 * focus);
+    body += stressSample.rgb * tint.rgb * 0.18;
     body += mix(vec3(0.9, 0.95, 1.0), tint.rgb, 0.55) * bands * 0.16;
     body += tint.rgb * bandMask * 0.12;
     float spec = pow(max(dot(reflect(-lightDir, normal), vec3(0.0, 0.0, 1.0)), 0.0), 18.0);

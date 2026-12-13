@@ -496,6 +496,12 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
   };
 
   const setHover = (index: number): void => {
+    if (introProgressForStation(cameraState.station) < 0.72) {
+      clearHoverTimer();
+      hoverIndex = -1;
+      syncActive();
+      return;
+    }
     clearHoverTimer();
     hoverIndex = index;
     syncActive();
@@ -849,9 +855,11 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
         manifest.projects.length,
       );
       worldBadge.textContent =
-        focusIndex >= 0 && focusIndex < manifest.projects.length
-          ? `Focused world: ${manifest.projects[focusIndex]!.title}`
-          : "Galaxy";
+        introProgressForStation(camera.station) < 0.72
+          ? "Galaxy"
+          : focusIndex >= 0 && focusIndex < manifest.projects.length
+            ? `Focused world: ${manifest.projects[focusIndex]!.title}`
+            : "Galaxy";
 
       if (hoverIndex >= 0 && hoverIndex < manifest.projects.length) {
         const project = manifest.projects[hoverIndex]!;

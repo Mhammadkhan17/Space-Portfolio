@@ -2400,6 +2400,12 @@ function installPortfolioUi(options) {
     renderActive(next);
   };
   const setHover = (index2) => {
+    if (introProgressForStation(cameraState.station) < 0.72) {
+      clearHoverTimer();
+      hoverIndex = -1;
+      syncActive();
+      return;
+    }
     clearHoverTimer();
     hoverIndex = index2;
     syncActive();
@@ -2639,7 +2645,7 @@ function installPortfolioUi(options) {
       const progress = clamp(camera.station / totalStations, 0, 1);
       scrollProgress.style.width = `${progress * 100}%`;
       const focusIndex = focusIndexForStation(camera.station, manifest.projects.length);
-      worldBadge.textContent = focusIndex >= 0 && focusIndex < manifest.projects.length ? `Focused world: ${manifest.projects[focusIndex].title}` : "Galaxy";
+      worldBadge.textContent = introProgressForStation(camera.station) < 0.72 ? "Galaxy" : focusIndex >= 0 && focusIndex < manifest.projects.length ? `Focused world: ${manifest.projects[focusIndex].title}` : "Galaxy";
       if (hoverIndex >= 0 && hoverIndex < manifest.projects.length) {
         const project = manifest.projects[hoverIndex];
         bodyTooltip.textContent = project.title;

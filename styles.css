@@ -115,10 +115,24 @@ a {
   display: block;
   width: 100%;
   height: 100%;
-  background: var(--ink);
+  background-color: var(--ink);
+  background-image: url("Crab-Nebula-exposures-image-astronomers-explosion-NASA.jpg");
+  background-size: cover;
+  background-position: center;
   touch-action: pan-y;
   outline: none;
   cursor: crosshair;
+}
+
+#galaxy-image {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  pointer-events: none;
+  display: none;
 }
 
 #scroll-track {

@@ -2641,6 +2641,10 @@ function installPortfolioUi(options) {
       cameraState = camera;
       viewportState = viewport;
       updateMarkers(runtime, viewport, time, camera);
+      const galaxyImage = document.getElementById("galaxy-image");
+      if (galaxyImage !== null) {
+        galaxyImage.style.display = introProgressForStation(camera.station) < 0.72 ? "block" : "none";
+      }
       const totalStations = Math.max(1, manifest.projects.length);
       const progress = clamp(camera.station / totalStations, 0, 1);
       scrollProgress.style.width = `${progress * 100}%`;

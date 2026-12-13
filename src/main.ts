@@ -511,17 +511,19 @@ try {
 } catch (error) {
   const message =
     error instanceof Error ? error.message : "RESIDUAL failed to initialize.";
-  const canvas = document.getElementById("specimen");
-  if (canvas instanceof HTMLCanvasElement) {
-    canvas.hidden = true;
-  }
-  const uiRoot = document.getElementById("ui-root");
-  if (uiRoot instanceof HTMLElement) {
-    renderStaticPortfolio(
-      uiRoot,
-      portfolioManifest,
-      `The interactive field could not start: ${message}`,
-    );
+  if (typeof document !== "undefined") {
+    const canvas = document.getElementById("specimen");
+    if (canvas instanceof HTMLCanvasElement) {
+      canvas.hidden = true;
+    }
+    const uiRoot = document.getElementById("ui-root");
+    if (uiRoot instanceof HTMLElement) {
+      renderStaticPortfolio(
+        uiRoot,
+        portfolioManifest,
+        `The interactive field could not start: ${message}`,
+      );
+    }
   }
   console.error(error);
 }

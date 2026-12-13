@@ -1,0 +1,13 @@
+# Ignore operating system / tooling directories
+.opencode/
+.agent-session/
+
+# Ignore project metadata (not part of the portfolio itself)
+DESIGN-01.md
+PRODUCT.md
+
+# Ignore build outputs
+dist/
+
+# Ignore session transcripts
+agent-session/

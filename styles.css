@@ -133,6 +133,9 @@ a {
   z-index: 1;
   pointer-events: none;
   display: none;
+  animation: galaxy-spin 40s linear infinite;
+  transform-origin: center;
+  will-change: transform;
 }
 
 #scroll-track {
@@ -1224,6 +1227,15 @@ a {
   border-radius: 999px;
   color: var(--paper);
   cursor: pointer;
+}
+
+@keyframes galaxy-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .fallback-list {

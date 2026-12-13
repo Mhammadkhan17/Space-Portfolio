@@ -492,26 +492,32 @@ function resolveRoot(id: string): HTMLElement {
   return element;
 }
 
-try {
-  const canvas = resolveCanvas();
-  const app = bootApp({
-    canvas,
-    a11yRoot: resolveRoot("a11y-root"),
-    uiRoot: resolveRoot("ui-root"),
-    scrollTrack: resolveRoot("scroll-track"),
-    manifest: portfolioManifest,
-  });
-  window.addEventListener(
-    "pagehide",
-    () => {
-      app.dispose();
-    },
-    { once: true },
-  );
-} catch (error) {
-  const message =
-    error instanceof Error ? error.message : "RESIDUAL failed to initialize.";
-  if (typeof document !== "undefined") {
+const isBrowser = typeof document !== "undefined";
+
+if (!isBrowser) {
+  // Running in a Node.js environment (e.g., Vercel); cannot initialize WebGL.
+  console.error("RESIDUAL: cannot initialize in Node.js environment (no document).");
+  // Fall through: the canvas will remain hidden and the page will load without the interactive field.
+} else {
+  try {
+    const canvas = resolveCanvas();
+    const app = bootApp({
+      canvas,
+      a11yRoot: resolveRoot("a11y-root"),
+      uiRoot: resolveRoot("ui-root"),
+      scrollTrack: resolveRoot("scroll-track"),
+      manifest: portfolioManifest,
+    });
+    window.addEventListener(
+      "pagehide",
+      () => {
+        app.dispose();
+      },
+      { once: true },
+    );
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "RESIDUAL failed to initialize.";
     const canvas = document.getElementById("specimen");
     if (canvas instanceof HTMLCanvasElement) {
       canvas.hidden = true;
@@ -524,6 +530,6 @@ try {
         `The interactive field could not start: ${message}`,
       );
     }
+    console.error(error);
   }
-  console.error(error);
 }

@@ -24,7 +24,12 @@ export interface PointerDomainPoint {
 }
 
 export interface IndenterOptions {
-  readonly onPressStart?: (x: number, y: number) => void;
+  readonly onPressStart?: (
+    x: number,
+    y: number,
+    clientX: number,
+    clientY: number,
+  ) => void;
   readonly onPressEnd?: (press: IndenterPress) => void;
   readonly mapPointer?: (clientX: number, clientY: number) => PointerDomainPoint;
   readonly smoothing?: number;
@@ -36,7 +41,12 @@ export class IndenterController {
   readonly canvas: HTMLCanvasElement;
   readonly readout: IndenterReadout;
 
-  private readonly onPressStart?: (x: number, y: number) => void;
+  private readonly onPressStart?: (
+    x: number,
+    y: number,
+    clientX: number,
+    clientY: number,
+  ) => void;
   private readonly onPressEnd?: (press: IndenterPress) => void;
   private readonly mapPointer?: (clientX: number, clientY: number) => PointerDomainPoint;
   private readonly smoothing: number;
@@ -207,7 +217,12 @@ export class IndenterController {
       this.hovering = true;
     }
     this.targetLoad = 1;
-    this.onPressStart?.(this.targetX, this.targetY);
+    this.onPressStart?.(
+      this.targetX,
+      this.targetY,
+      event.clientX,
+      event.clientY,
+    );
   };
 
   private readonly handlePointerMove = (event: PointerEvent): void => {

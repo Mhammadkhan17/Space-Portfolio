@@ -147,11 +147,55 @@ void main() {
   color += vec3(0.018, 0.075, 0.095) * smoothstep(0.55, 0.95, dust) * 0.75;
   color += vec3(0.10, 0.03, 0.16) * smoothstep(0.62, 0.98, nebula) * 0.35;
 
-  float s1 = starLayer(p + drift * 0.38, 24.0, 1.7);
-  float s2 = starLayer(p + drift * 0.72, 54.0, 9.3);
+  float intro = clamp(uFrame.scene.x, 0.0, 1.0);
+  float introEase = intro * intro * (3.0 - 2.0 * intro);
+  float scatter = sin(introEase * 3.14159265);
+  vec2 scatterP = p / (1.0 + scatter * 2.2);
+
+  float s1 = starLayer(scatterP + drift * 0.38, 24.0, 1.7);
+  float s2 = starLayer(scatterP + drift * 0.72, 54.0, 9.3);
   color += vec3(1.0, 0.86, 0.66) * s1 * 0.9;
   color += vec3(0.68, 0.82, 1.0) * s2 * 0.62;
   color += vec3(0.05, 0.045, 0.085) * exp(-abs(p.y + 0.16) * 3.0) * 0.8;
+
+  float spin = time * 0.035;
+  float cs = cos(spin);
+  float sn = sin(spin);
+  vec2 galaxyP = mat2(cs, -sn, sn, cs) * p;
+  galaxyP.y *= 1.55;
+  float galaxyZoom = 1.0 + smoothstep(0.0, 0.94, introEase) * 1.8;
+  float zoomAtten = 1.0 / (1.0 + galaxyZoom * 0.7);
+  vec2 gz = galaxyP / galaxyZoom;
+  float gr = length(gz);
+  float ga = atan(gz.y, gz.x);
+  float radial = max(gr, 0.0001);
+  float spiralAngle = atan(gz.y, gz.x) - log(radial) * 1.6;
+  float armA = smoothstep(-0.18, 0.18, cos(spiralAngle)) * smoothstep(0.2, 1.0, radial);
+  float armB = smoothstep(-0.18, 0.18, cos(spiralAngle - 3.14159265)) * smoothstep(0.2, 1.0, radial);
+  float armPresence = clamp(armA + armB, 0.0, 1.0);
+  float core = exp(-radial * radial * 120.0);
+  float bulge = exp(-radial * radial * 32.0);
+  float disk = exp(-radial * 3.2);
+  float arms = disk * smoothstep(0.15, 0.9, radial) * (0.2 + 0.8 * armPresence);
+  float galaxyDust = disk * (1.0 - smoothstep(0.1, 0.95, armPresence)) * 0.85;
+  vec3 galaxy = mix(vec3(0.08, 0.12, 0.22), vec3(0.3, 0.45, 0.9), 0.4) * disk;
+  galaxy += mix(vec3(0.4, 0.6, 1.0), vec3(0.9, 0.4, 0.8), armPresence) * arms;
+  galaxy += galaxyDust * vec3(0.45, 0.16, 0.2) * zoomAtten;
+  galaxy += vec3(0.96, 0.96, 1.0) * core * 1.4 * zoomAtten;
+  galaxy += vec3(1.0, 0.72, 0.45) * bulge * 0.55 * zoomAtten;
+  vec2 companionP = gz - vec2(0.32, -0.21);
+  float companion = exp(-dot(companionP, companionP) * 95.0);
+  float companionCore = exp(-dot(companionP, companionP) * 700.0);
+  galaxy += vec3(0.54, 0.63, 0.92) * companion * 0.35 * zoomAtten;
+  galaxy += vec3(0.9, 0.9, 1.0) * companionCore * 0.25 * zoomAtten;
+  vec2 sparkCell = floor(gz * 42.0);
+  vec2 sparkLocal = fract(gz * 42.0) - 0.5;
+  float sparkHash = hash21(sparkCell + 19.7);
+  float sparkle = smoothstep(0.93, 1.0, sparkHash) * exp(-dot(sparkLocal, sparkLocal) * 70.0);
+  galaxy += vec3(0.72, 0.84, 1.0) * sparkle * (0.25 + 0.85 * armPresence);
+  float galaxyFade = 1.0 - smoothstep(0.35, 0.85, introEase);
+  galaxy = galaxy / (1.0 + galaxy * 0.55);
+  color += galaxy * galaxyFade;
 
   int count = clamp(int(uFrame.scene.z + 0.5), 0, 8);
   ivec2 size = ivec2(uFrame.grid.xy);

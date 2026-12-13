@@ -59,11 +59,27 @@ export function bodyColorCss(index: number): string {
   return `rgb(${Math.round(color[0] * 255)} ${Math.round(color[1] * 255)} ${Math.round(color[2] * 255)})`;
 }
 
+export function projectStation(index: number): number {
+  return index + 1;
+}
+
+export function bodyStationForScroll(station: number): number {
+  return Math.max(0, station - 1);
+}
+
 export function focusIndexForStation(
   station: number,
   projectCount: number,
 ): number {
-  return clamp(Math.round(station), 0, Math.max(0, projectCount - 1));
+  return clamp(
+    Math.round(station - 1),
+    0,
+    Math.max(0, projectCount - 1),
+  );
+}
+
+export function introProgressForStation(station: number): number {
+  return clamp(station, 0, 1);
 }
 
 export function projectCorridorBodies(
@@ -88,8 +104,17 @@ export function projectCorridorBodies(
     const depth = worldZ - cameraZ;
     const safeDepth = Math.max(0.001, depth);
     const perspective = FOCAL / safeDepth;
-    const baseX = centerX + (worldX * perspective * height) / 2;
-    const baseY = centerY - (worldY * perspective * height) / 2;
+    const focusDistance = Math.abs(depth - LEAD);
+    const departure = smoothstep(0, 6.2, focusDistance);
+    const side = index % 2 === 0 ? -1 : 1;
+    const curve =
+      side * smoothstep(0, 6, focusDistance) * height * 0.38;
+    const baseX =
+      centerX +
+      curve +
+      (worldX * perspective * height * 0.5) * departure;
+    const baseY =
+      centerY - (worldY * perspective * height * 0.5) * departure;
     const dx = baseX - centerX;
     const dy = baseY - centerY;
     const screenX =

@@ -12,6 +12,7 @@ import {
   SIM_NX,
   SIM_NY,
 } from "../core/constants";
+import { smoothstep } from "../core/math";
 import { FixedStepScheduler } from "../core/scheduler";
 import {
   compileContent,
@@ -33,8 +34,11 @@ import {
 import { installA11y, type A11yHandle } from "./a11y";
 import {
   bodyColor,
+  bodyStationForScroll,
   focusIndexForStation,
+  introProgressForStation,
   projectCorridorBodies,
+  projectStation,
   type ProjectedBody,
 } from "./corridor";
 import { IndenterController } from "./input";
@@ -281,7 +285,7 @@ export function bootApp(options: BootOptions): AppHandle {
   const polariscope = new Polariscope(gl);
   const runtime = new ProjectRuntime(compiled);
   const a11y = installA11y(a11yRoot, manifest);
-  const stationCount = compiled.projectCount;
+  const stationCount = compiled.projectCount + 1;
 
   const syncScrollTrack = (): void => {
     options.scrollTrack.style.height = `${Math.max(1, window.innerHeight) * stationCount}px`;
@@ -307,12 +311,14 @@ export function bootApp(options: BootOptions): AppHandle {
       0,
       document.documentElement.scrollHeight - window.innerHeight,
     );
+    const station = Math.max(
+      0,
+      Math.min(stationCount - 1, projectStation(index)),
+    );
     const top =
       stationCount <= 1 || maxScroll <= 0
         ? 0
-        : (Math.max(0, Math.min(stationCount - 1, index)) /
-            (stationCount - 1)) *
-          maxScroll;
+        : (station / (stationCount - 1)) * maxScroll;
     window.scrollTo({
       top,
       behavior: reducedMotion ? "auto" : "smooth",
@@ -339,17 +345,20 @@ export function bootApp(options: BootOptions): AppHandle {
     zoom: 1,
     station: scrollTargetStation,
   };
-  let focusIndex = focusIndexForStation(scrollTargetStation, stationCount);
+  let focusIndex = focusIndexForStation(scrollTargetStation, compiled.projectCount);
 
   const projectedBodies = (): readonly ProjectedBody[] =>
     projectCorridorBodies(
-      cameraView.station,
+      bodyStationForScroll(cameraView.station),
       viewport.viewport,
       cameraView,
       compiled.projectCount,
     );
 
   const bodyAtScreen = (clientX: number, clientY: number): number => {
+    if (introProgressForStation(cameraView.station) < 0.72) {
+      return -1;
+    }
     const rect = canvas.getBoundingClientRect();
     const x = clientX - rect.left;
     const y = rect.height - (clientY - rect.top);
@@ -415,8 +424,8 @@ export function bootApp(options: BootOptions): AppHandle {
   let pressedYielded = false;
   const indenter = new IndenterController(canvas, {
     mapPointer: mapPointerToDomain,
-    onPressStart: () => {
-      pressedProject = focusIndex;
+    onPressStart: (_x, _y, clientX, clientY) => {
+      pressedProject = bodyAtScreen(clientX, clientY);
       pressedYielded = false;
     },
     onPressEnd: (press) => {
@@ -478,8 +487,9 @@ export function bootApp(options: BootOptions): AppHandle {
 
   const buildCosmicBodies = (): readonly CosmicBodyUniform[] => {
     const height = Math.max(1, viewport.viewport.cssHeight);
+    const intro = smoothstep(0.62, 1.0, cameraView.station);
     return projectedBodies()
-      .filter((body) => body.visible && body.opacity > 0.015)
+      .filter((body) => body.visible && body.opacity * intro > 0.015)
       .sort((a, b) => b.depth - a.depth)
       .slice(0, 8)
       .map((body) => {
@@ -487,14 +497,15 @@ export function bootApp(options: BootOptions): AppHandle {
         const project = manifest.projects[body.index]!;
         const shape = project.shape;
         const color = bodyColor(body.index);
+        const opacity = body.opacity * intro;
         return {
           shape: [
             body.screenX / height,
             body.screenY / height,
             body.radius / height,
-            body.opacity,
+            opacity,
           ],
-          color: [color[0], color[1], color[2], body.opacity],
+          color: [color[0], color[1], color[2], opacity],
           domain: [
             compiled.inclusionTable[tableBase]! / DOMAIN_WIDTH,
             compiled.inclusionTable[tableBase + 1]! / DOMAIN_HEIGHT,
@@ -525,7 +536,7 @@ export function bootApp(options: BootOptions): AppHandle {
       scrollCurrentStation = scrollTargetStation;
       const nextFocus = focusIndexForStation(
         scrollCurrentStation,
-        stationCount,
+        compiled.projectCount,
       );
       if (nextFocus !== focusIndex) {
         focusIndex = nextFocus;
@@ -586,7 +597,7 @@ export function bootApp(options: BootOptions): AppHandle {
       frameState.cameraZoom = cameraView.zoom;
       frameState.scrollStation = cameraView.station;
       frameState.focusIndex = focusIndex;
-      frameState.bodyCount = stationCount;
+      frameState.bodyCount = compiled.projectCount;
       frameUBO.update(gl, frameState);
       xpbd.step(XPBD_ITERATIONS);
       stress.step(xpbd.stateTexture);
@@ -606,7 +617,7 @@ export function bootApp(options: BootOptions): AppHandle {
     frameState.cameraZoom = cameraView.zoom;
     frameState.scrollStation = cameraView.station;
     frameState.focusIndex = focusIndex;
-    frameState.bodyCount = stationCount;
+    frameState.bodyCount = compiled.projectCount;
     frameState.frameIndex = frameIndex;
     frameState.timeSeconds = simTime;
     frameUBO.update(gl, frameState);

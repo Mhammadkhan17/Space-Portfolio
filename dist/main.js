@@ -21,6 +21,23 @@ var CLEAR_G = 6 / 255;
 var CLEAR_B = 8 / 255;
 var CLEAR_A = 1;
 
+// src/core/math.ts
+var TAU = Math.PI * 2;
+var GOLDEN_RATIO_CONJUGATE = 0.6180339887498949;
+function clamp(value, min, max) {
+  return value < min ? min : value > max ? max : value;
+}
+function saturate(value) {
+  return clamp(value, 0, 1);
+}
+function smoothstep(edge0, edge1, x) {
+  if (edge0 === edge1) {
+    return x < edge0 ? 0 : 1;
+  }
+  const t = saturate((x - edge0) / (edge1 - edge0));
+  return t * t * (3 - 2 * t);
+}
+
 // src/core/scheduler.ts
 class FixedStepScheduler {
   fixedDt;
@@ -90,13 +107,6 @@ class FixedStepScheduler {
     }
     return this.accumulator / this.fixedDt;
   }
-}
-
-// src/core/math.ts
-var TAU = Math.PI * 2;
-var GOLDEN_RATIO_CONJUGATE = 0.6180339887498949;
-function clamp(value, min, max) {
-  return value < min ? min : value > max ? max : value;
 }
 
 // src/core/rng.ts
@@ -1745,11 +1755,55 @@ void main() {
   color += vec3(0.018, 0.075, 0.095) * smoothstep(0.55, 0.95, dust) * 0.75;
   color += vec3(0.10, 0.03, 0.16) * smoothstep(0.62, 0.98, nebula) * 0.35;
 
-  float s1 = starLayer(p + drift * 0.38, 24.0, 1.7);
-  float s2 = starLayer(p + drift * 0.72, 54.0, 9.3);
+  float intro = clamp(uFrame.scene.x, 0.0, 1.0);
+  float introEase = intro * intro * (3.0 - 2.0 * intro);
+  float scatter = sin(introEase * 3.14159265);
+  vec2 scatterP = p / (1.0 + scatter * 2.2);
+
+  float s1 = starLayer(scatterP + drift * 0.38, 24.0, 1.7);
+  float s2 = starLayer(scatterP + drift * 0.72, 54.0, 9.3);
   color += vec3(1.0, 0.86, 0.66) * s1 * 0.9;
   color += vec3(0.68, 0.82, 1.0) * s2 * 0.62;
   color += vec3(0.05, 0.045, 0.085) * exp(-abs(p.y + 0.16) * 3.0) * 0.8;
+
+  float spin = time * 0.035;
+  float cs = cos(spin);
+  float sn = sin(spin);
+  vec2 galaxyP = mat2(cs, -sn, sn, cs) * p;
+  galaxyP.y *= 1.55;
+  float galaxyZoom = 1.0 + smoothstep(0.0, 0.94, introEase) * 1.8;
+  float zoomAtten = 1.0 / (1.0 + galaxyZoom * 0.7);
+  vec2 gz = galaxyP / galaxyZoom;
+  float gr = length(gz);
+  float ga = atan(gz.y, gz.x);
+  float radial = max(gr, 0.0001);
+  float spiralAngle = atan(gz.y, gz.x) - log(radial) * 1.6;
+  float armA = smoothstep(-0.18, 0.18, cos(spiralAngle)) * smoothstep(0.2, 1.0, radial);
+  float armB = smoothstep(-0.18, 0.18, cos(spiralAngle - 3.14159265)) * smoothstep(0.2, 1.0, radial);
+  float armPresence = clamp(armA + armB, 0.0, 1.0);
+  float core = exp(-radial * radial * 120.0);
+  float bulge = exp(-radial * radial * 32.0);
+  float disk = exp(-radial * 3.2);
+  float arms = disk * smoothstep(0.15, 0.9, radial) * (0.2 + 0.8 * armPresence);
+  float galaxyDust = disk * (1.0 - smoothstep(0.1, 0.95, armPresence)) * 0.85;
+  vec3 galaxy = mix(vec3(0.08, 0.12, 0.22), vec3(0.3, 0.45, 0.9), 0.4) * disk;
+  galaxy += mix(vec3(0.4, 0.6, 1.0), vec3(0.9, 0.4, 0.8), armPresence) * arms;
+  galaxy += galaxyDust * vec3(0.45, 0.16, 0.2) * zoomAtten;
+  galaxy += vec3(0.96, 0.96, 1.0) * core * 1.4 * zoomAtten;
+  galaxy += vec3(1.0, 0.72, 0.45) * bulge * 0.55 * zoomAtten;
+  vec2 companionP = gz - vec2(0.32, -0.21);
+  float companion = exp(-dot(companionP, companionP) * 95.0);
+  float companionCore = exp(-dot(companionP, companionP) * 700.0);
+  galaxy += vec3(0.54, 0.63, 0.92) * companion * 0.35 * zoomAtten;
+  galaxy += vec3(0.9, 0.9, 1.0) * companionCore * 0.25 * zoomAtten;
+  vec2 sparkCell = floor(gz * 42.0);
+  vec2 sparkLocal = fract(gz * 42.0) - 0.5;
+  float sparkHash = hash21(sparkCell + 19.7);
+  float sparkle = smoothstep(0.93, 1.0, sparkHash) * exp(-dot(sparkLocal, sparkLocal) * 70.0);
+  galaxy += vec3(0.72, 0.84, 1.0) * sparkle * (0.25 + 0.85 * armPresence);
+  float galaxyFade = 1.0 - smoothstep(0.35, 0.85, introEase);
+  galaxy = galaxy / (1.0 + galaxy * 0.55);
+  color += galaxy * galaxyFade;
 
   int count = clamp(int(uFrame.scene.z + 0.5), 0, 8);
   ivec2 size = ivec2(uFrame.grid.xy);
@@ -1913,7 +1967,7 @@ var BODY_COLORS = [
   [1, 0.46, 0.82],
   [1, 0.89, 0.68]
 ];
-function smoothstep(edge0, edge1, value) {
+function smoothstep2(edge0, edge1, value) {
   const t = clamp((value - edge0) / Math.max(0.000001, edge1 - edge0), 0, 1);
   return t * t * (3 - 2 * t);
 }
@@ -1924,8 +1978,17 @@ function bodyColorCss(index) {
   const color = bodyColor(index);
   return `rgb(${Math.round(color[0] * 255)} ${Math.round(color[1] * 255)} ${Math.round(color[2] * 255)})`;
 }
+function projectStation(index) {
+  return index + 1;
+}
+function bodyStationForScroll(station) {
+  return Math.max(0, station - 1);
+}
 function focusIndexForStation(station, projectCount) {
-  return clamp(Math.round(station), 0, Math.max(0, projectCount - 1));
+  return clamp(Math.round(station - 1), 0, Math.max(0, projectCount - 1));
+}
+function introProgressForStation(station) {
+  return clamp(station, 0, 1);
 }
 function projectCorridorBodies(station, viewport, camera, projectCount) {
   const width = Math.max(1, viewport.cssWidth);
@@ -1943,15 +2006,19 @@ function projectCorridorBodies(station, viewport, camera, projectCount) {
     const depth = worldZ - cameraZ;
     const safeDepth = Math.max(0.001, depth);
     const perspective = FOCAL / safeDepth;
-    const baseX = centerX + worldX * perspective * height / 2;
-    const baseY = centerY - worldY * perspective * height / 2;
+    const focusDistance = Math.abs(depth - LEAD);
+    const departure = smoothstep2(0, 6.2, focusDistance);
+    const side = index % 2 === 0 ? -1 : 1;
+    const curve = side * smoothstep2(0, 6, focusDistance) * height * 0.38;
+    const baseX = centerX + curve + worldX * perspective * height * 0.5 * departure;
+    const baseY = centerY - worldY * perspective * height * 0.5 * departure;
     const dx = baseX - centerX;
     const dy = baseY - centerY;
     const screenX = centerX + (dx * cos - dy * sin) * camera.zoom + camera.x * width;
     const screenY = centerY + (dx * sin + dy * cos) * camera.zoom + camera.y * height;
     const radius = Math.max(0.001, BODY_RADIUS * perspective * height / 2 * camera.zoom);
-    const passFade = smoothstep(0.8, 1.45, depth);
-    const farFade = 1 - smoothstep(FAR_FADE_START, FAR_FADE_END, depth);
+    const passFade = smoothstep2(0.8, 1.45, depth);
+    const farFade = 1 - smoothstep2(FAR_FADE_START, FAR_FADE_END, depth);
     const opacity = passFade * farFade;
     const focus = 1 - clamp(Math.abs(station - index), 0, 1);
     const visible = depth > 0.14 && depth < FAR_FADE_END && radius > 5;
@@ -2177,7 +2244,7 @@ function installPortfolioUi(options) {
   nextButton.type = "button";
   actions.append(linkActions, nextButton);
   detail.append(closeButton, title, role, state, summary, outcome, stack, details, signals, actions);
-  const hint = el("p", "stage-hint", "Scroll to travel. Move to probe. Select a world to inspect.");
+  const hint = el("p", "stage-hint", "Scroll into the galaxy. Hover a world to inspect it. Click a world to open its live demo.");
   stage.append(markerLayer, index, detail, hint);
   shell.append(masthead, stage);
   root.replaceChildren(grid, shell);
@@ -2198,13 +2265,13 @@ function installPortfolioUi(options) {
   let viewportState = null;
   let cameraState = { x: 0, y: 0, tilt: 0, zoom: 1, station: 0 };
   const bodyAt = (clientX, clientY) => {
-    if (viewportState === null) {
+    if (viewportState === null || introProgressForStation(cameraState.station) < 0.72) {
       return -1;
     }
     const rect = canvas.getBoundingClientRect();
     const x = clientX - rect.left;
     const y = rect.height - (clientY - rect.top);
-    const bodies = projectCorridorBodies(cameraState.station, viewportState, cameraState, manifest.projects.length);
+    const bodies = projectCorridorBodies(bodyStationForScroll(cameraState.station), viewportState, cameraState, manifest.projects.length);
     let best = -1;
     let bestScore = Number.POSITIVE_INFINITY;
     for (const body of bodies) {
@@ -2467,14 +2534,15 @@ function installPortfolioUi(options) {
       lastMetricAt = time;
     }
     const focusIndex = focusIndexForStation(camera.station, manifest.projects.length);
-    const bodies = projectCorridorBodies(camera.station, viewport, camera, manifest.projects.length);
+    const bodies = projectCorridorBodies(bodyStationForScroll(camera.station), viewport, camera, manifest.projects.length);
+    const showScene = introProgressForStation(camera.station) >= 0.72;
     const margin = viewport.cssWidth <= 760 ? 92 : 0;
     for (let projectIndex = 0;projectIndex < markers.length; projectIndex += 1) {
       const marker = markers[projectIndex];
       const body = bodies[projectIndex];
       const base = projectIndex * 32;
       const isNearFocus = projectIndex === focusIndex || projectIndex === activeIndex || projectIndex === pinnedIndex;
-      const visible = body.visible && body.opacity > 0.18 && isNearFocus;
+      const visible = showScene && body.visible && body.opacity > 0.18 && isNearFocus;
       const markerX = clamp(body.screenX, margin, viewport.cssWidth - margin);
       const markerY = clamp(viewport.cssHeight - body.screenY - body.radius + 4, 92, viewport.cssHeight - 24);
       marker.wrap.style.transform = `matrix3d(1,0,0,0,0,1,0,0,0,0,1,0,${markerX.toFixed(2)},${markerY.toFixed(2)},0,1)`;
@@ -2788,7 +2856,7 @@ class IndenterController {
       this.hovering = true;
     }
     this.targetLoad = 1;
-    this.onPressStart?.(this.targetX, this.targetY);
+    this.onPressStart?.(this.targetX, this.targetY, event.clientX, event.clientY);
   };
   handlePointerMove = (event) => {
     if (this.pointerId !== event.pointerId) {
@@ -3026,7 +3094,7 @@ function bootApp(options) {
   const polariscope = new Polariscope(gl);
   const runtime = new ProjectRuntime(compiled);
   const a11y = installA11y(a11yRoot, manifest);
-  const stationCount = compiled.projectCount;
+  const stationCount = compiled.projectCount + 1;
   const syncScrollTrack = () => {
     options.scrollTrack.style.height = `${Math.max(1, window.innerHeight) * stationCount}px`;
   };
@@ -3039,7 +3107,8 @@ function bootApp(options) {
   };
   const scrollToStation = (index) => {
     const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    const top = stationCount <= 1 || maxScroll <= 0 ? 0 : Math.max(0, Math.min(stationCount - 1, index)) / (stationCount - 1) * maxScroll;
+    const station = Math.max(0, Math.min(stationCount - 1, projectStation(index)));
+    const top = stationCount <= 1 || maxScroll <= 0 ? 0 : station / (stationCount - 1) * maxScroll;
     window.scrollTo({
       top,
       behavior: reducedMotion ? "auto" : "smooth"
@@ -3064,9 +3133,12 @@ function bootApp(options) {
     zoom: 1,
     station: scrollTargetStation
   };
-  let focusIndex = focusIndexForStation(scrollTargetStation, stationCount);
-  const projectedBodies = () => projectCorridorBodies(cameraView.station, viewport.viewport, cameraView, compiled.projectCount);
+  let focusIndex = focusIndexForStation(scrollTargetStation, compiled.projectCount);
+  const projectedBodies = () => projectCorridorBodies(bodyStationForScroll(cameraView.station), viewport.viewport, cameraView, compiled.projectCount);
   const bodyAtScreen = (clientX, clientY) => {
+    if (introProgressForStation(cameraView.station) < 0.72) {
+      return -1;
+    }
     const rect = canvas.getBoundingClientRect();
     const x = clientX - rect.left;
     const y = rect.height - (clientY - rect.top);
@@ -3122,8 +3194,8 @@ function bootApp(options) {
   let pressedYielded = false;
   const indenter = new IndenterController(canvas, {
     mapPointer: mapPointerToDomain,
-    onPressStart: () => {
-      pressedProject = focusIndex;
+    onPressStart: (_x, _y, clientX, clientY) => {
+      pressedProject = bodyAtScreen(clientX, clientY);
       pressedYielded = false;
     },
     onPressEnd: (press) => {
@@ -3177,19 +3249,21 @@ function bootApp(options) {
   frameState.warmup = 0;
   const buildCosmicBodies = () => {
     const height = Math.max(1, viewport.viewport.cssHeight);
-    return projectedBodies().filter((body) => body.visible && body.opacity > 0.015).sort((a, b) => b.depth - a.depth).slice(0, 8).map((body) => {
+    const intro = smoothstep(0.62, 1, cameraView.station);
+    return projectedBodies().filter((body) => body.visible && body.opacity * intro > 0.015).sort((a, b) => b.depth - a.depth).slice(0, 8).map((body) => {
       const tableBase = body.index * 16;
       const project = manifest.projects[body.index];
       const shape = project.shape;
       const color = bodyColor(body.index);
+      const opacity = body.opacity * intro;
       return {
         shape: [
           body.screenX / height,
           body.screenY / height,
           body.radius / height,
-          body.opacity
+          opacity
         ],
-        color: [color[0], color[1], color[2], body.opacity],
+        color: [color[0], color[1], color[2], opacity],
         domain: [
           compiled.inclusionTable[tableBase] / DOMAIN_WIDTH,
           compiled.inclusionTable[tableBase + 1] / DOMAIN_HEIGHT,
@@ -3215,7 +3289,7 @@ function bootApp(options) {
       const pointerY2 = indenter.readout.y;
       runtime.update(dt, indenter.readout);
       scrollCurrentStation = scrollTargetStation;
-      const nextFocus = focusIndexForStation(scrollCurrentStation, stationCount);
+      const nextFocus = focusIndexForStation(scrollCurrentStation, compiled.projectCount);
       if (nextFocus !== focusIndex) {
         focusIndex = nextFocus;
         indenter.setDomainTarget(compiled.inclusionTable[focusIndex * 16], compiled.inclusionTable[focusIndex * 16 + 1]);
@@ -3261,7 +3335,7 @@ function bootApp(options) {
       frameState.cameraZoom = cameraView.zoom;
       frameState.scrollStation = cameraView.station;
       frameState.focusIndex = focusIndex;
-      frameState.bodyCount = stationCount;
+      frameState.bodyCount = compiled.projectCount;
       frameUBO.update(gl, frameState);
       xpbd.step(XPBD_ITERATIONS);
       stress.step(xpbd.stateTexture);
@@ -3280,7 +3354,7 @@ function bootApp(options) {
     frameState.cameraZoom = cameraView.zoom;
     frameState.scrollStation = cameraView.station;
     frameState.focusIndex = focusIndex;
-    frameState.bodyCount = stationCount;
+    frameState.bodyCount = compiled.projectCount;
     frameState.frameIndex = frameIndex;
     frameState.timeSeconds = simTime;
     frameUBO.update(gl, frameState);
@@ -3552,14 +3626,23 @@ var portfolioManifest = {
         "TanStack Query",
         "JSON Server"
       ],
-      provenance: "Private build · Case study",
+      provenance: "Independent build · Case study",
       details: [
         "Built the Vue 3 operations UI around a Socket.IO order feed with a 30-second polling fallback and full lifecycle timestamps.",
         "Connected recipes to shared inventory so 12 menu items across 3 brands resolve to ingredient-level quantities and stock movements.",
         "Added brand analytics, wastage logging, and customer tracking and portal views fed by the same real-time source."
       ],
       year: 2026,
-      links: [],
+      links: [
+        {
+          label: "Live demo",
+          href: "https://erp-kitchen-five.vercel.app/"
+        },
+        {
+          label: "Source",
+          href: "https://github.com/Mhammadkhan17/ERP_Kitchen"
+        }
+      ],
       material: {
         lambda: 1.7,
         mu: 2.6,
@@ -3614,6 +3697,10 @@ var portfolioManifest = {
       ],
       year: 2026,
       links: [
+        {
+          label: "Live demo",
+          href: "https://new-todo-app-frontend.vercel.app/"
+        },
         {
           label: "Source",
           href: "https://github.com/Mhammadkhan17/Todo_App"
@@ -3674,6 +3761,10 @@ var portfolioManifest = {
       ],
       year: 2026,
       links: [
+        {
+          label: "Live demo",
+          href: "https://frontend-lac-psi-20.vercel.app/"
+        },
         {
           label: "Source",
           href: "https://github.com/Mhammadkhan17/Computer-Lot"
@@ -3736,6 +3827,10 @@ var portfolioManifest = {
         {
           label: "Live site",
           href: "https://physical-ai-humanoid-robotics-cours-zeta.vercel.app"
+        },
+        {
+          label: "Source",
+          href: "https://github.com/Mhammadkhan17/Physical-AI-Humanoid-Robotics-Course"
         }
       ],
       material: {
@@ -3792,7 +3887,16 @@ var portfolioManifest = {
         "Kept the product local-first: autosave to localStorage, no tracking, and no server-side data path."
       ],
       year: 2026,
-      links: [],
+      links: [
+        {
+          label: "Live demo",
+          href: "https://free-resume-builder-orcin.vercel.app/"
+        },
+        {
+          label: "Source",
+          href: "https://github.com/Mhammadkhan17/Free-Resume-Builder"
+        }
+      ],
       material: {
         lambda: 1,
         mu: 1.55,

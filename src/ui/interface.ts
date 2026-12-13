@@ -3,7 +3,9 @@ import type { A11yHandle } from "../app/a11y";
 import type { IndenterController } from "../app/input";
 import {
   bodyColorCss,
+  bodyStationForScroll,
   focusIndexForStation,
+  introProgressForStation,
   projectCorridorBodies,
 } from "../app/corridor";
 import { resolveOpenableHref } from "../app/links";
@@ -295,7 +297,7 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
   const hint = el(
     "p",
     "stage-hint",
-    "Scroll to travel. Move to probe. Select a world to inspect.",
+    "Scroll into the galaxy. Hover a world to inspect it. Click a world to open its live demo.",
   );
 
   stage.append(markerLayer, index, detail, hint);
@@ -321,14 +323,17 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
   let cameraState: CameraView = { x: 0, y: 0, tilt: 0, zoom: 1, station: 0 };
 
   const bodyAt = (clientX: number, clientY: number): number => {
-    if (viewportState === null) {
+    if (
+      viewportState === null ||
+      introProgressForStation(cameraState.station) < 0.72
+    ) {
       return -1;
     }
     const rect = canvas.getBoundingClientRect();
     const x = clientX - rect.left;
     const y = rect.height - (clientY - rect.top);
     const bodies = projectCorridorBodies(
-      cameraState.station,
+      bodyStationForScroll(cameraState.station),
       viewportState,
       cameraState,
       manifest.projects.length,
@@ -681,11 +686,13 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
       manifest.projects.length,
     );
     const bodies = projectCorridorBodies(
-      camera.station,
+      bodyStationForScroll(camera.station),
       viewport,
       camera,
       manifest.projects.length,
     );
+    const showScene =
+      introProgressForStation(camera.station) >= 0.72;
     const margin = viewport.cssWidth <= 760 ? 92 : 0;
     for (let projectIndex = 0; projectIndex < markers.length; projectIndex += 1) {
       const marker = markers[projectIndex]!;
@@ -696,7 +703,10 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
         projectIndex === activeIndex ||
         projectIndex === pinnedIndex;
       const visible =
-        body.visible && body.opacity > 0.18 && isNearFocus;
+        showScene &&
+        body.visible &&
+        body.opacity > 0.18 &&
+        isNearFocus;
       const markerX = clamp(
         body.screenX,
         margin,

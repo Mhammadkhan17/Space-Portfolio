@@ -164,14 +164,23 @@ const portfolioManifest: PortfolioManifest = {
         "TanStack Query",
         "JSON Server",
       ],
-      provenance: "Private build · Case study",
+      provenance: "Independent build · Case study",
       details: [
         "Built the Vue 3 operations UI around a Socket.IO order feed with a 30-second polling fallback and full lifecycle timestamps.",
         "Connected recipes to shared inventory so 12 menu items across 3 brands resolve to ingredient-level quantities and stock movements.",
         "Added brand analytics, wastage logging, and customer tracking and portal views fed by the same real-time source.",
       ],
       year: 2026,
-      links: [],
+      links: [
+        {
+          label: "Live demo",
+          href: "https://erp-kitchen-five.vercel.app/",
+        },
+        {
+          label: "Source",
+          href: "https://github.com/Mhammadkhan17/ERP_Kitchen",
+        },
+      ],
       material: {
         lambda: 1.7,
         mu: 2.6,
@@ -227,6 +236,10 @@ const portfolioManifest: PortfolioManifest = {
       ],
       year: 2026,
       links: [
+        {
+          label: "Live demo",
+          href: "https://new-todo-app-frontend.vercel.app/",
+        },
         {
           label: "Source",
           href: "https://github.com/Mhammadkhan17/Todo_App",
@@ -288,6 +301,10 @@ const portfolioManifest: PortfolioManifest = {
       ],
       year: 2026,
       links: [
+        {
+          label: "Live demo",
+          href: "https://frontend-lac-psi-20.vercel.app/",
+        },
         {
           label: "Source",
           href: "https://github.com/Mhammadkhan17/Computer-Lot",
@@ -352,6 +369,10 @@ const portfolioManifest: PortfolioManifest = {
           label: "Live site",
           href: "https://physical-ai-humanoid-robotics-cours-zeta.vercel.app",
         },
+        {
+          label: "Source",
+          href: "https://github.com/Mhammadkhan17/Physical-AI-Humanoid-Robotics-Course",
+        },
       ],
       material: {
         lambda: 0.78,
@@ -408,7 +429,16 @@ const portfolioManifest: PortfolioManifest = {
         "Kept the product local-first: autosave to localStorage, no tracking, and no server-side data path.",
       ],
       year: 2026,
-      links: [],
+      links: [
+        {
+          label: "Live demo",
+          href: "https://free-resume-builder-orcin.vercel.app/",
+        },
+        {
+          label: "Source",
+          href: "https://github.com/Mhammadkhan17/Free-Resume-Builder",
+        },
+      ],
       material: {
         lambda: 1,
         mu: 1.55,

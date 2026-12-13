@@ -42,8 +42,7 @@ export class ProjectRuntime {
       this.data[base + 27] = baseline;
       this.data[base + 28] = throughput ? 1 : 0;
     }
-  }
-
+}
   update(dt: number, input: RuntimeInput): void {
     if (!(dt > 0)) {
       return;

@@ -158,7 +158,7 @@ void main() {
   color += vec3(0.68, 0.82, 1.0) * s2 * 0.62;
   color += vec3(0.05, 0.045, 0.085) * exp(-abs(p.y + 0.16) * 3.0) * 0.8;
 
-  float reducedMotion = uFrame.scene.w > 0.5 ? 1.0 : 0.0;
+  float reducedMotion = uFrame.misc.w > 0.5 ? 1.0 : 0.0;
   float spin = time * (1.0 - reducedMotion) * 0.035;
   float cs = cos(spin);
   float sn = sin(spin);
@@ -316,6 +316,11 @@ export class Polariscope {
     bindTexture(gl, 3, inclusionId, this.uInclusionId);
     bindTexture(gl, 4, this.lut, this.uFringeLUT);
     const count = Math.min(MAX_COSMIC_BODIES, bodies.length);
+    if (bodies.length > MAX_COSMIC_BODIES) {
+      console.warn(
+        `RESIDUAL: Truncating ${bodies.length - MAX_COSMIC_BODIES} bodies to max of ${MAX_COSMIC_BODIES}`,
+      );
+    }
     this.bodyShape.fill(0);
     this.bodyColor.fill(0);
     this.bodyDomain.fill(0);

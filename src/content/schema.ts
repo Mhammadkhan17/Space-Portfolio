@@ -82,6 +82,7 @@ export interface ProjectSpec {
   readonly stateMachine: StateMachineSpec;
   readonly telemetry: ProjectTelemetry;
   readonly placementSeed: number;
+  readonly sample?: boolean;
 }
 
 export interface SpecimenSpec {

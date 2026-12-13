@@ -32,6 +32,12 @@ export function renderStaticPortfolio(
     const heading = document.createElement("h2");
     heading.className = "fallback__project-title";
     heading.textContent = project.title;
+    if (project.sample) {
+      const sampleBadge = document.createElement("span");
+      sampleBadge.className = "body-badge";
+      sampleBadge.textContent = "Sample study";
+      heading.append(sampleBadge);
+    }
 
     const meta = document.createElement("p");
     meta.className = "fallback__meta";
@@ -67,6 +73,11 @@ export function renderStaticPortfolio(
     for (const link of project.links) {
       const href = resolveOpenableHref(link.href);
       if (href === null) {
+        const unavailable = document.createElement("span");
+        unavailable.className = "button button--static";
+        unavailable.setAttribute("aria-disabled", "true");
+        unavailable.textContent = "Link unavailable";
+        links.append(unavailable);
         continue;
       }
       const anchor = document.createElement("a");

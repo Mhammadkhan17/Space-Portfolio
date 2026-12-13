@@ -394,10 +394,15 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
     }
   };
 
-  const setPanelOpen = (open: boolean): void => {
+  const setPanelOpen = (open: boolean, focusTrigger: HTMLElement | null = null): void => {
     detail.dataset.open = open ? "true" : "false";
     detail.setAttribute("aria-hidden", open ? "false" : "true");
     detail.toggleAttribute("inert", !open);
+    if (open) {
+      closeButton.focus({ preventScroll: true });
+    } else if (focusTrigger) {
+      focusTrigger.focus({ preventScroll: true });
+    }
   };
 
   const renderActive = (index: number): void => {
@@ -426,6 +431,10 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
 
     const project = manifest.projects[index]!;
     title.textContent = project.title;
+    if (project.sample) {
+      const sampleBadge = el("span", "body-badge", "Sample study");
+      title.append(sampleBadge);
+    }
     role.textContent = `${project.role} · ${project.year} · ${project.provenance}`;
     summary.textContent = project.summary;
     outcomeText.textContent = project.outcome;

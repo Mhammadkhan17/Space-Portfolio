@@ -1766,7 +1766,7 @@ void main() {
   color += vec3(0.68, 0.82, 1.0) * s2 * 0.62;
   color += vec3(0.05, 0.045, 0.085) * exp(-abs(p.y + 0.16) * 3.0) * 0.8;
 
-  float reducedMotion = uFrame.scene.w > 0.5 ? 1.0 : 0.0;
+  float reducedMotion = uFrame.misc.w > 0.5 ? 1.0 : 0.0;
   float spin = time * (1.0 - reducedMotion) * 0.035;
   float cs = cos(spin);
   float sn = sin(spin);
@@ -1913,6 +1913,9 @@ class Polariscope {
     bindTexture(gl, 3, inclusionId, this.uInclusionId);
     bindTexture(gl, 4, this.lut, this.uFringeLUT);
     const count = Math.min(MAX_COSMIC_BODIES, bodies.length);
+    if (bodies.length > MAX_COSMIC_BODIES) {
+      console.warn(`RESIDUAL: Truncating ${bodies.length - MAX_COSMIC_BODIES} bodies to max of ${MAX_COSMIC_BODIES}`);
+    }
     this.bodyShape.fill(0);
     this.bodyColor.fill(0);
     this.bodyDomain.fill(0);
@@ -2319,10 +2322,15 @@ function installPortfolioUi(options) {
       hoverCloseTimer = 0;
     }
   };
-  const setPanelOpen = (open) => {
+  const setPanelOpen = (open, focusTrigger = null) => {
     detail.dataset.open = open ? "true" : "false";
     detail.setAttribute("aria-hidden", open ? "false" : "true");
     detail.toggleAttribute("inert", !open);
+    if (open) {
+      closeButton.focus({ preventScroll: true });
+    } else if (focusTrigger) {
+      focusTrigger.focus({ preventScroll: true });
+    }
   };
   const renderActive = (index2) => {
     activeIndex = index2;
@@ -2348,6 +2356,10 @@ function installPortfolioUi(options) {
     }
     const project = manifest.projects[index2];
     title.textContent = project.title;
+    if (project.sample) {
+      const sampleBadge = el("span", "body-badge", "Sample study");
+      title.append(sampleBadge);
+    }
     role.textContent = `${project.role} · ${project.year} · ${project.provenance}`;
     summary.textContent = project.summary;
     outcomeText.textContent = project.outcome;
@@ -3476,6 +3488,12 @@ function renderStaticPortfolio(root, manifest, message) {
     const heading = document.createElement("h2");
     heading.className = "fallback__project-title";
     heading.textContent = project.title;
+    if (project.sample) {
+      const sampleBadge = document.createElement("span");
+      sampleBadge.className = "body-badge";
+      sampleBadge.textContent = "Sample study";
+      heading.append(sampleBadge);
+    }
     const meta = document.createElement("p");
     meta.className = "fallback__meta";
     meta.textContent = `${project.role} · ${project.year} · ${project.provenance} · ${project.subtitle}`;
@@ -3505,6 +3523,11 @@ function renderStaticPortfolio(root, manifest, message) {
     for (const link of project.links) {
       const href = resolveOpenableHref(link.href);
       if (href === null) {
+        const unavailable = document.createElement("span");
+        unavailable.className = "button button--static";
+        unavailable.setAttribute("aria-disabled", "true");
+        unavailable.textContent = "Link unavailable";
+        links.append(unavailable);
         continue;
       }
       const anchor = document.createElement("a");
@@ -3545,6 +3568,7 @@ var portfolioManifest = {
       title: "Morent",
       subtitle: "Full-stack car rental with Stripe fulfilment",
       role: "Full-stack engineering",
+      sample: true,
       summary: "A complete car-rental flow — browse, quote, book, pay, and manage — with separate customer and owner workspaces. Auth is self-hosted and payment fulfilment is driven by signed webhooks rather than a client-side redirect.",
       outcome: "192 automated tests · Stripe test-mode demo",
       stack: [
@@ -3607,6 +3631,7 @@ var portfolioManifest = {
       id: asProjectId("policy-qa"),
       title: "Policy Q&A",
       subtitle: "Grounded answers over versioned policy documents",
+      sample: true,
       role: "AI engineering / Retrieval",
       summary: "A retrieval-augmented assistant for long-form governance documents. It answers with document, section, version, and effective-date citations, resolves as-of questions against historical versions, and refuses or asks for clarification when evidence is weak.",
       outcome: "recall@5 0.990 · 50-question golden set",
@@ -3671,6 +3696,7 @@ var portfolioManifest = {
       id: asProjectId("cloud-kitchen-erp"),
       title: "Cloud Kitchen ERP",
       subtitle: "Real-time operations for multi-brand kitchens",
+      sample: true,
       role: "Product engineering / Realtime",
       summary: "A working ERP for dark kitchens that run several brands from one shared inventory. Orders move through a live kitchen display, recipes resolve to ingredient quantities, and public tracking pages stay in sync with the pass.",
       outcome: "12 menu items · 3 brands · 25 ingredients",

@@ -24,6 +24,7 @@ const portfolioManifest: PortfolioManifest = {
       title: "Morent",
       subtitle: "Full-stack car rental with Stripe fulfilment",
       role: "Full-stack engineering",
+      sample: true,
       summary:
         "A complete car-rental flow — browse, quote, book, pay, and manage — with separate customer and owner workspaces. Auth is self-hosted and payment fulfilment is driven by signed webhooks rather than a client-side redirect.",
       outcome: "192 automated tests · Stripe test-mode demo",
@@ -87,6 +88,7 @@ const portfolioManifest: PortfolioManifest = {
       id: asProjectId("policy-qa"),
       title: "Policy Q&A",
       subtitle: "Grounded answers over versioned policy documents",
+      sample: true,
       role: "AI engineering / Retrieval",
       summary:
         "A retrieval-augmented assistant for long-form governance documents. It answers with document, section, version, and effective-date citations, resolves as-of questions against historical versions, and refuses or asks for clarification when evidence is weak.",
@@ -152,6 +154,7 @@ const portfolioManifest: PortfolioManifest = {
       id: asProjectId("cloud-kitchen-erp"),
       title: "Cloud Kitchen ERP",
       subtitle: "Real-time operations for multi-brand kitchens",
+      sample: true,
       role: "Product engineering / Realtime",
       summary:
         "A working ERP for dark kitchens that run several brands from one shared inventory. Orders move through a live kitchen display, recipes resolve to ingredient quantities, and public tracking pages stay in sync with the pass.",

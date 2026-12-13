@@ -1,0 +1,54 @@
+Phase 1 — Architectural Blueprint
+I rejected the first three instincts before settling:
+1. Force-directed / Voronoi equilibrium — mathematically honest, but it still reads as a graph of cards with better physics.
+2. Reaction–diffusion / cymatic plate — beautiful, but collapses into an audio visualizer with a portfolio pasted on top.
+3. Raymarched SDF gallery / 4D polytope — a rendering flex with no navigation law underneath it.
+What survives is a continuum with memory and a topology under tension. Both use the same hand-written deterministic kernel. Neither uses the DOM for layout.
+Architecture I — RESIDUAL
+A photoelastic specimen that remembers every load path.
+1. Governing mathematical law
+The page is a 2D heterogeneous elastic body Ω. Displacement u, strain ε = ½(∇u + ∇uᵀ), stress σ = C:ε under plane stress. The matrix and each project inclusion have different Lamé pairs (λ, μ); that contrast is the layout. There are no coordinates: the visible geometry is the photoelastic fringe field
+N(x) = (σ₁ − σ₂) / f_σ
+and the yield invariant J₂ = ½ s:s, where s is the deviatoric stress. Elements exist where the elastic energy functional is minimized, not where a stylesheet says.
+Memory is viscoplastic: Perzyna overstress with kinematic backstress, or XPBD constraints with a von Mises slip threshold. Once a constraint yields, it stores plastic strain; the specimen retains residual stress. The page has a load history.
+The pointer is not a cursor. It is a Hertzian indenter: contact radius a = √(4PR / πE*), pressure p(r) = p₀√(1 − (r/a)²). It changes boundary conditions; the entire field re-solves around it.
+2. Sensory & navigation mechanic
+Traversal. Projects are inclusions. You do not open them; you load them along a path until they yield. The yield path is the project's state machine. Axial, shear, and cyclic load paths expose different internal behavior.
+Time / depth. Depth is hydrostatic pressure p = −tr(σ)/3; time is load rate. Cyclic loading accumulates residual strain, so the artifact remembers where you have been. There is no scrollbar because there is no document axis.
+Cross-modal coupling. Three voices, one tensor:
+- Acoustic emission — every yielding constraint emits a grain whose energy is the plastic work increment ΔW_p = σ_y Δε_p, band-passed at that constraint's eigenfrequency.
+- Sub-bass — the fundamental eigenfrequency of the tangent stiffness matrix K, found by inverse power iteration, drives a 30–80 Hz sine.
+- Contact — tangential stick-slip at the indenter drives a filtered saw.
+You hear the material yield.
+Typography. Glyphs are SDFs rasterized once at boot into an atlas. Each glyph quad is advected by u and sheared by F = I + ∇u in the vertex shader; the fragment shader gates opacity by J₂ and compression. Text is legible only in compressive basins, and it deforms with the specimen. It is not an overlay; it is a phase of the material.
+Telemetry. A live Mohr's circle, J₂, residual strain, f₀, and accumulated plastic work — drawn as geometry inside the field, not as a UI panel.
+Executable proof. Each case study is a physical experiment. A latency claim becomes a creep curve: apply a step load, watch the strain relax. A throughput claim becomes a hysteresis loop you trace by cycling the load. The project proves itself by behaving.
+3. The unexplainable technical flex
+The DOM is a ghost. Every visible glyph is an instanced quad transformed in the vertex shader from a displacement texture; the document contains only an accessibility shadow. Chrome's layout engine is never invoked after boot, so layout thrashing is not merely avoided — it is impossible.
+The solver is XPBD at a fixed 120 Hz substep with warm-started Jacobi and persistent GPU buffers; the hot loop allocates nothing. The audio thread does not receive "parameters." A 1×256 reduction texture (stress invariants + f₀) is copied through a triple-buffered PBO with fenceSync into a SharedArrayBuffer; the AudioWorklet reads the most recent completed frame. The sound is one frame behind the stress tensor, with zero pipeline stalls.
+Architecture II — WEFT
+A tight braid whose geometry is the audio delay line.
+1. Governing mathematical law
+The document is a braid word W ∈ B_n:
+W = σ_{i₁}^{e₁} … σ_{i_k}^{e_k}
+with the Yang–Baxter relation σ_i σ_{i+1} σ_i = σ_{i+1} σ_i σ_{i+1} and far-commutation σ_i σ_j = σ_j σ_i for |i−j| ≥ 2. The word is the topology; the layout is its tight geometric realization.
+Each strand is an elastic rod in R³, parameterized by t ∈ [0,1], minimizing bending energy ½∫κ² ds plus pairwise repulsion, subject to the crossing order encoded by W. The solver is a from-scratch projective-dynamics / constrained Gauss–Seidel pass; the equilibrium is recomputed continuously. There are no static positions: the braid is always the minimizer of its current word.
+Legibility is a geometric condition, not a style. A fixed reading gate selects a t-slice; a glyph is readable only where the strand's curvature is below a threshold and its tangent is near the gate normal.
+2. Sensory & navigation mechanic
+Traversal. The cursor is a shuttle. Dragging one strand across another applies a generator σ_i^{±1}; the word changes, the topology changes, and the entire braid re-equilibrates. Moving the shuttle along t traverses a project. Depth is crossing order (over/under), resolved analytically; time is the shuttle's arc-length position. No menu, no scroll.
+Cross-modal coupling. Each strand is a digital waveguide. Its delay length is the arc length from the shuttle to the gate; crossings pluck it; tension sets the pitch. The braid word is the rhythm, and because the audio is derived from the word, topologically equivalent braids sound identical — the Yang–Baxter relation is audible. A sub-bass voice tracks total writhe.
+Typography. Glyph SDFs are mapped onto the strand's tube in a parallel-transport frame (s, θ). Curvature modulates the sampling rate, so text stretches and compresses with the strand; at the gate the frame is normalized and the text crystallizes into legibility. Text is written on the material, not over it.
+Telemetry. The braid word, crossing number, writhe, strand tension, delay-line length, and spectral centroid are etched onto the strands as glyphs. The instrument panel is the artifact.
+Executable proof. Each project is a playable topological instrument. A latency claim is a strand whose tension you can change; the waveguide pitch and the visual elongation are the same variable. A throughput claim is a braid whose crossing rate is the throughput. You test the claim by playing it.
+3. The unexplainable technical flex
+The strands are not meshes. A single full-screen fragment pass analytically intersects and shades the tubes from a spline texture: per-pixel ray–capsule intersection, analytic anti-aliasing, per-pixel depth sorting for over/under. No vertex buffers for the geometry, no tessellation, no draw calls per strand.
+The audio is not "driven by" the visuals. The same spline samples that feed the GPU are copied as 64 arc-length floats per strand through a lock-free ring buffer into the AudioWorklet; the waveguide delay is literally the visible curve length. Pull a strand longer and the pitch drops because the geometry changed, not because a parameter was mapped.
+The solver and renderer share one fixed-step rAF pipeline: 120 Hz projective dynamics, a single deterministic PRNG, all state in preallocated typed arrays, zero hot-loop allocation, zero layout reads.
+Common substrate
+Both architectures sit on the same from-scratch kernel: vec3 / mat4 / quaternion math, a fixed-step integrator (Verlet for constraints, RK4 where needed), a spatial hash, an SDF atlas, one-pole / ADSR envelopes, and a deterministic xorshift PRNG. WebGL2 only: float render targets, integer textures, transform feedback where it helps. One rAF scheduler with a fixed accumulator; no getBoundingClientRect, no per-frame object creation, no library.
+If any DOM is used for accessibility or telemetry, it is positioned exclusively with compositor-only matrix3d transforms in a single fixed layer; no layout is ever read or recalculated in the hot path. SharedArrayBuffer requires cross-origin isolation — COOP/COEP is a deployment constraint, not a dependency.
+Decision axis
+RESIDUAL is a tactile, memory-bearing material. Stronger for systems and performance work where the portfolio should feel like an instrument under load.
+WEFT is a topological, woven structure. Stronger for architecture and infrastructure work where relationships between projects are the story.
+They can share the kernel but not the interface. I would not blend them.
+Phase 1 complete. Awaiting selection before any implementation.

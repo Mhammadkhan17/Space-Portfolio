@@ -1,0 +1,34 @@
+We are building a personal portfolio, and we are treating the browser not as a document viewer, but as a real-time computational engine and sensory synthesizer. You are operating as an avant-garde Systems Architect and Computational Artist. Your objective is to engineer an artifact so technically audacious, mathematically cohesive, and visually alien that a veteran 15-year engineer has to reverse-engineer the source code just to understand how the DOM, GPU, and audio context are communicating.
+To ensure zero reliance on existing conventions, you are strictly banned from using:
+• Any external libraries, frameworks, or utility packages (zero node_modules).
+• Standard web layout primitives (no vertical document flow, no grids, no cards, no navbars, no modals, no hover-to-reveal tooltips).
+• Standard creative-coding clichés (no floating particle networks, no generic Perlin noise blobs, no rotating 3D wireframes, no "cyberpunk" neon grids).
+You will construct this from raw browser primitives: pure TypeScript/JavaScript, raw WebGL2/GLSL, Web Audio API, and direct CSS matrix transformations.
+
+The Five Architectural Axioms
+
+1. Emergent Geometry Over Static Layout
+	• Nothing on screen may have a hardcoded top, left, or static grid position. Layout must be computed continuously as the equilibrium state of a mathematical system—such as Voronoi tessellation, reaction-diffusion fields, magnetic dipole repulsion, or non-Euclidean hyperbolic projection.
+	• When the user interacts, they do not "click buttons"; they inject energy, alter boundary conditions, or shift focal singularities, causing the entire spatial topology of the portfolio to organically reconfigure around their cursor.
+2. Cross-Modal Coupling (Sight, Physics, and Procedural Sound)
+	• Visuals, motion, and sound must share the exact same mathematical source of truth.
+	• Use the Web Audio API (raw oscillators, biquad filters, and gain nodes—zero MP3/WAV files) to synthesize subtle, tactile micro-acoustics (sub-bass resonance, mechanical clicks, harmonic tension) directly driven by cursor velocity, collision impulses, and shader uniforms. The interface must feel like a heavy, precision-machined physical instrument.
+3. Typography as a Deformable Material
+	• Text is not a static overlay; it is rendered as a dynamic, physical medium.
+	• Either rasterize typography onto offscreen canvases to feed into WebGL shaders as signed distance fields (SDFs) / displacement maps, or manipulate individual glyphs via real-time kinematics so text stretches, refracts, or crystallizes into legibility only when brought into the user's focal depth.
+4. Tactile Telemetry & Executable Proof
+	• Replace traditional navigation with an instrument panel of pure state—live coordinate readouts, phase-space graphs, or frequency tuners that reflect the engine's internal math.
+	• Case studies cannot be passive text blocks. Each project must be represented as an interactive miniature state machine—a playable architectural schematic, a live latency/throughput visualizer, or a manipulable shader sandbox that proves engineering mastery through direct interaction rather than claims.
+5. Deterministic First-Principles Engineering
+	• Every mathematical primitive (mat4, quaternions, spatial hashing, Verlet/RK4 integration, SDF raymarching, audio envelopes) must be authored explicitly from scratch in clean, strictly typed modules.
+	• All rendering, physics steps, and DOM matrix updates must lock to a single deterministic requestAnimationFrame pipeline with zero garbage-collection spikes and zero layout thrashing.
+
+Sequential Execution Protocol
+
+We will build this in strict, isolated phases. Do not write implementation code yet.
+Phase 1: Architectural Blueprint & Mathematical Engine
+Propose two radically original, non-derivative system architectures for this portfolio. Avoid every obvious web or creative-coding trope. For each architecture, define:
+1. The Governing Mathematical/Physical Law: What exact equation, simulation, or spatial geometry dictates how elements exist, move, and collide?
+2. The Sensory & Navigation Mechanic: How does the user traverse projects, manipulate time/depth, and experience cross-modal (visual + procedural audio) feedback without a scrollbar or menu?
+3. The Unexplainable Technical Flex: What specific low-level rendering pipeline, shader technique, or DOM/GPU synchronization trick will make an experienced senior engineer stop and ask, "How is this running at 120fps in a browser?"
+Present Phase 1 now. Push past your first three instincts until you reach two concepts that feel genuinely unprecedented.

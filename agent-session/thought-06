@@ -1,0 +1,542 @@
+The user approved and gave a guardrail: no synchronous gl.readPixels inside rAF/120Hz. Use deterministic local CPU stress/strain proxy for ProjectRuntime in Phase 4, reserve async PBO for Phase 5 audio bridge. Proceed implement Phase 4, run typecheck and build, report.
+
+I need to implement a substantial amount of code. Let me plan carefully.
+
+I need to decide the scope of schema refactor. The user says "upgrade schema.ts and compile.ts to the exact Phase 2 typed-array layouts first". So I should change schema to Phase 2 exact interfaces:
+- ProjectId branded.
+- InclusionShape union ellipse/superellipse (Phase 2 has no polygon; user earlier had polygon, but Phase 2 exact is ellipse/superellipse). The Phase 4 instructions mention "inclusion boundaries". Should I keep polygon? Phase 2 exact has ellipse/superellipse. The user says exact Phase 2 typed-array layouts. The typed arrays: inclusionTable stride 16 has rx, ry, angle; superellipse exponent not in table! Phase 2 schema has exponent but table doesn't. Hmm. Inclusion table offset 4 angle, no exponent. Maybe exponent not used by physics (material field rasterization can use it on CPU). Fine.
+- MaterialSpec: lambda, mu, yieldStress, hardening, viscosity, prestress, density.
+- CreepStateMachine: kind 'creep', loadAmplitude, holdSeconds, creepCompliance, relaxationTime, recoveryTime.
+- HysteresisStateMachine: kind 'hysteresis', loadAmplitude, cycles, frequency, hardening, dissipation.
+- StateMachineSpec union.
+- ProjectLink.
+- ProjectSpec: id, title, subtitle, summary, year, links, material, shape, stateMachine, telemetry {primaryLabel, secondaryLabel, unit}, placementSeed, glyphBudget.
+- SpecimenSpec: matrix, placement 'halton-relaxed', settlingSeconds, ambientGain.
+- PortfolioManifest: schemaVersion: 1, specimen, projects.
+- CompiledContent: manifest, projectCount, inclusionTable (Float32Array MAX_INCLUSIONS*16), projectRuntime (Float32Array MAX_PROJECTS32), materialA (SIM_N4), materialB (SIM_N2), inclusionId (Uint8Array SIM_N), restLengths (SIM_CELLS4), glyphText readonly string[].
+
+But the existing CompiledContent also had simNx, etc., rest, state, plastic, work, inclusionIndex, placements. The new contract says exact Phase 2 compiled contract. However, boot currently uses compiled only for a11y? Let me check. boot imports compileContent and returns compiled. main doesn't use compiled. So we can change shape. But we might still want rest/state/plastic/work for GPU upload and warmup? The Phase 2 compiled contract doesn't include them; GPU textures are seeded from restLengths, materialA/B, inclusionId; state initialized from grid on CPU in gl.ts or xpbd. We can keep extra fields? "exact Phase 2 typed-array layouts" likely refers to the typed arrays. We can include the exact fields plus perhaps placements for a11y/telemetry? But to be safe, make CompiledContent exactly the Phase 2 contract, and put placement info into inclusionTable. A11y only needs manifest. Boot returns compiled. We may need placement centers for ProjectRuntime. inclusionTable has cx/cy. Good.
+
+But we need rest lengths and material arrays. The GPU can seed state from grid. gl.ts can create state Float32Array. Or compile can include initialState? Phase 2 contract doesn't. We'll have gl.ts initialize textures: rest lengths texture from restLengths, plastic/work zero, materialA/B from arrays, inclusionId. State initial positions from grid. We can create state in gl.ts.
+
+Need inclusionTable filled with placements. Current resolvePlacements uses inclusionRadius and cx/cy from spec (but Phase 2 schema has no cx/cy, uses placementSeed + Halton). We need to rewrite placement law exactly:
+For project index i:
+1. u = halton(i+1, 2), v = halton(i+1, 3).
+2. Rotate by θ = 2π * frac(placementSeed * 0.6180339887498949).
+3. Map to 0.12AR, 0.88AR × 0.12, 0.88.
+4. 64 pairwise-repulsion iterations with minimum gap 0.04.
+5. Clamp to bounds.
+
+The current resolvePlacements uses seed offset and margin. Need rewrite to Phase 2. The inclusion shape has rx/ry; radius for repulsion maybe max(rx,ry). Minimum gap 0.04 plus radii? "minimum gap 0.04" likely distance between centers >= r_i + r_j + 0.04. We'll do that.
+
+Need superellipse rasterization. Phase 2 shape union includes superellipse with exponent. Implement pointInside:
+- transform to local coordinates.
+- ellipse: (lx/rx)^2 + (ly/ry)^2 <= 1.
+- superellipse: |lx/rx|^n + |ly/ry|^n <= 1.
+No polygon. But earlier sample manifest uses polygon. We'll update sample manifest to Phase 2 exact with 3 projects and materials. The user's Phase 2 sample had 3 projects: "Lattice Cache", "Signal Mesh", "Thermal Budget". We can use those exact sample values from thought-05 lines 662-665. That aligns. Good. The user's earlier main had different projects, but we can replace with Phase 2 sample. Or adapt existing projects to new schema. Better use Phase 2 sample exact to be safe.
+
+Need MATRIX_* constants: matrix lambda=1.0, mu=1.0, yield=0.03, hardening=0.05, viscosity=2.0, prestress=0, density=1.0. The manifest specimen.matrix provides these. Compile should fill materialA/B with specimen.matrix values, not hardcoded.
+
+Need restLengths: Float32Array(SIM_CELLS*4), each cell 4 edges. Define cell (i,j) nodes:
+- n00 = (i,j)
+- n10 = (i+1,j)
+- n01 = (i,j+1)
+- n11 = (i+1,j+1)
+Edges:
+- R: n00 -> n10 (horizontal)
+- D: n00 -> n01 (vertical)
+- DR: n00 -> n11 (diagonal down-right)
+- DL: n10 -> n01 (diagonal down-left) OR n01 -> n10? Need consistency with shader. Phase 2 thought-05 says "diagonal DL is from (i,j+1) to (i+1,j)". So DL from n01 to n10. In our P2 edge mapping, NW cell (x-1,y) edge DL other = (x-1,y+1) for node (x,y): cell (x-1,y) has n10=(x,y), n01=(x-1,y+1), so DL from n01 to n10, other for node n10 is n01. That matches. Good.
+- Rest lengths with prestress: ε*_e = 0.5(ε*_a + ε*b), l0 = lGeom * (1 + ε*e). For each edge endpoints. Need materialB per node prestress. We'll compute after materialB fill. Or compute directly from inclusion prestress. Simpler: build materialB first, then restLengths loop sampling materialB at endpoints.
+  - R edge endpoints n00, n10.
+  - D edge n00, n01.
+  - DR edge n00, n11.
+  - DL edge n01, n10.
+  - Geometric lengths: lR = LATTICE_DX, lD = LATTICE_DY, lDR = hypot(dx,dy), lDL = hypot(dx,dy).
+- materialB per node: matrix viscosity, prestress=0; inclusion viscosity, prestress.
+- materialA per node: matrix lambda, mu, yieldStress, hardening; inclusion values.
+
+Need inclusionId per node (R8). Fill 0 matrix, 1..N inclusion. Overlap resolution: first inclusion wins or last? Current compile skips if already assigned, so first wins. Phase 2 likely first. Keep first.
+
+Need projectRuntime Float32Array(MAX_PROJECTS*32) zero-initialized, with some static fields:
+- offset 7 creepCompliance (for creep machines) or maybe hardening? We can fill from state machine.
+- offset 8 relaxation (relaxationTime).
+- offset 11 lastEventTime = 0.
+- offset 12 f0Local maybe 0 initially.
+- offset 15 active = 0.
+- For hysteresis, maybe offset 7 = hardening? The runtime contract only names creepCompliance and relaxation. We can store state machine fields in reserved offsets? Better use offsets 16..31 for extra fields:
+  - 16 kind (0 creep, 1 hysteresis)
+  - 17 loadAmplitude
+  - 18 holdSeconds
+  - 19 recoveryTime
+  - 20 cycles
+  - 21 frequency
+  - 22 hardening
+  - 23 dissipation
+  - 24 creepCompliance? Already 7.
+  - etc.
+But Phase 4 runtime will update projectRuntime with a CPU proxy. We can use the named fields and a few reserved. The user says "ProjectRuntime Float32Array stride 32 creep/hysteresis telemetry". We need to implement a class that updates based on local stress/strain proxy. The exact layout should follow Phase 2 offsets. We can store state machine parameters in offsets 16+ but that's extra. Alternatively, keep a separate stateMachine array in the runtime class, not in projectRuntime. But the compiled contract only has projectRuntime. We can add a separate projectMachines? The user says exact typed-array layouts. Hmm. We can encode machine parameters in the reserved 16..31 and also keep manifest reference. The runtime class can read manifest directly. But projectRuntime should contain the telemetry fields. We'll fill offsets 7,8 from state machine, and keep the rest. The runtime class will have its own typed arrays for machine state? The user says "ProjectRuntime Float32Array stride 32 creep/hysteresis telemetry". Maybe we should use the projectRuntime array itself for machine state. We can define offsets 16..31:
+  - 16 kind (0/1)
+  - 17 loadAmplitude
+  - 18 holdSeconds
+  - 19 recoveryTime
+  - 20 cycles
+  - 21 frequency
+  - 22 hardening
+  - 23 dissipation
+  - 24 phaseStart
+  - 25 phaseTimer
+  - 26 localStrain
+  - 27 localStress
+  - 28 targetLoad
+  - 29 accumulated
+  - 30 reserved
+  - 31 reserved
+But this deviates from the documented "reserved". It's still within stride 32. Fine.
+
+Actually, maybe simpler: implement ProjectRuntime class with preallocated Float32Array stride 32, initialized from compiled.projectRuntime, and update based on CPU proxy. It can keep machine parameters in the same array at reserved offsets. That satisfies.
+
+Need CPU stress/strain proxy: The user says use deterministic local CPU stress/strain proxy for ProjectRuntime in Phase 4, no readPixels. We can compute a proxy from indenter position/load and inclusion center distance:
+- For each project, local load = indenter.load * falloff based on distance from indenter to inclusion center, maybe 1/(1+d^2).
+- strain = load * creepCompliance or something; stress = strain * mu; plastic strain evolves with overstress; plastic work accumulates.
+- For creep machine: phase cycles: loading, holding, recovering based on holdSeconds/recoveryTime and load.
+- For hysteresis: phase cycles with frequency and cycles.
+- We can implement a deterministic proxy that integrates at fixed dt. Use no allocations.
+- Update projectRuntime fields: load, loadRate, strain, strainRate, stress, plasticStrain, plasticWork, creepCompliance, relaxation, hysteresisArea, phase, lastEventTime, f0Local, telemetryA, telemetryB, active. Plus reserved machine params.
+- Provide sample() maybe returns readonly Float32Array.
+- This is CPU-side, no GL.
+
+Need src/render/gl.ts: shader/program compilation, UBO_Frame, textures/FBOs, LUT. Let's design a clean API.
+
+Types:
+export interface FrameUniforms {
+  renderWidth: number; renderHeight: number; time: number; dt: number;
+  pointerX: number; pointerY: number; pointerLoad: number; pointerRadius: number;
+  domainWidth: number; domainHeight: number; dx: number; dy: number;
+  damping: number; settleP0: number; settleTau: number; settleFreq: number;
+  settleDuration: number; indenterStrength: number; maxLoad: number; warmup: number;
+  fringeScale: number; j2Ref: number; maxFringe: number; compressionScale: number;
+  nx: number; ny: number; cellsX: number; cellsY: number;
+  pointerVx: number; pointerVy: number; pointerActive: number; reserved0: number;
+  frameIndex: number; timeSeconds: number; reducedMotion: number; reserved1: number;
+}
+But 9 vec4 = 144 bytes. We'll pack into Float32Array(36). Provide writeFrameUniforms(out, frame).
+
+UBO class:
+export class FrameUBO {
+  readonly buffer: WebGLBuffer;
+  readonly data: Float32Array;
+  constructor(gl) { ... gl.bufferData(gl.UNIFORM_BUFFER, 144, gl.DYNAMIC_DRAW); }
+  update(frame) { write...; gl.bufferSubData(...); }
+  bind(gl, binding=0) { gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, this.buffer); }
+  dispose()
+}
+
+Shader compile helper:
+export function createProgram(gl, vertexSource, fragmentSource, label): WebGLProgram
+Compile and link with error messages.
+
+Texture helper:
+export interface RenderTarget {
+  texture: WebGLTexture;
+  framebuffer: WebGLFramebuffer;
+  width: number;
+  height: number;
+  format: GLenum;
+}
+export function createTexture(gl, width, height, internalFormat, format, type, filter=NEAREST): WebGLTexture
+export function createRenderTarget(gl, width, height, internalFormat, format, type, attachments?): RenderTarget
+Need MRT support for P3a/P3b. We can create FBO with multiple textures:
+export interface MRTarget { textures: WebGLTexture[]; framebuffer: WebGLFramebuffer; width; height; }
+export function createMRTarget(gl, width, height, specs: readonly TextureSpec[]): MRTarget
+Simpler: create individual textures and a function createFramebuffer(gl, attachments: WebGLTexture[], width, height).
+
+We need to bind a texture to a sampler:
+export function bindTexture(gl, unit, texture, location)
+But we'll handle in renderer.
+
+Need GLResources class in maybe src/render/gl.ts or src/render/renderer.ts. The user asked src/render/gl.ts specifically. We can put resources and renderer in gl.ts, or create gl.ts with helpers and polariscope.ts with composite. Maybe a Renderer class in gl.ts orchestrates. But that file would be huge. Let's split:
+- src/render/gl.ts: low-level helpers (shader, program, texture, framebuffer, UBO, quad VAO, LUT generation maybe).
+- src/physics/xpbd.ts: XpbdSolver class with shaders and pass methods, using helpers.
+- src/physics/stress.ts: StressSolver class.
+- src/render/polariscope.ts: Polariscope class with composite shader.
+- src/physics/projectRuntime.ts: ProjectRuntime class.
+- src/app/boot.ts: integrate all.
+
+Maybe create src/render/scene.ts or src/app/simulation.ts to orchestrate. The user didn't specify, but boot can own XpbdSolver, StressSolver, Polariscope, ProjectRuntime. We'll wire in boot.
+
+Need think about WebGL shader details and correctness.
+
+Coordinate systems and texture sampling
+
+Use texelFetch with integer coords. Node textures: width SIM_NX, height SIM_NY. Cell textures: width SIM_NX-1, height SIM_NY-1. Use gl_FragCoord.xy -> ivec2. For cell passes, output to cell-sized FBO; gl_FragCoord.xy covers cells. Good.
+
+Texture formats
+- RGBA32F: gl.RGBA32F, format gl.RGBA, type gl.FLOAT.
+- RG16F: gl.RG16F, format gl.RG, type gl.HALF_FLOAT or gl.FLOAT? For texture data upload, gl.FLOAT with RG16F internal format? WebGL2 supports gl.RG16F with gl.RG and gl.HALF_FLOAT or gl.FLOAT? The table: RG16F accepts HALF_FLOAT or FLOAT? I think gl.RG16F + gl.RG + gl.HALF_FLOAT is valid. For texImage2D with gl.FLOAT and internalformat RG16F, maybe valid. To be safe, use gl.HALF_FLOAT for RG16F, but we need to upload Float32Array data. texImage2D with type gl.FLOAT and internalformat RG16F is allowed? In WebGL2, RG16F can be paired with FLOAT type? The spec says internalformat RG16F, format RG, type HALF_FLOAT or FLOAT? Actually RG16F is color-renderable with EXT_color_buffer_float; texture upload types include HALF_FLOAT and FLOAT. I believe gl.FLOAT is allowed. We'll use gl.FLOAT for uploads, and gl.HALF_FLOAT for render target allocation? For render targets, texImage2D with internalformat RG16F, format RG, type HALF_FLOAT is standard. For uploading Float32Array, we can use gl.FLOAT? The type parameter must match the data type. If we use HALF_FLOAT, we'd need Uint16Array. We can create textures with gl.FLOAT type and RG16F internal format; I think it's valid in WebGL2. Let's verify from memory: WebGL2 texImage2D valid combinations: RG16F with RG and HALF_FLOAT or FLOAT. Yes, FLOAT is allowed for float internal formats. We'll use gl.FLOAT for both RGBA32F and RG16F to simplify, with Float32Array upload. For R8, use gl.R8, gl.RED, gl.UNSIGNED_BYTE, Uint8Array. For RGBA8 LUT, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, Uint8Array.
+
+Render targets with RG16F and gl.FLOAT type? For framebuffer completeness, the texture must be color-renderable. RG16F is color-renderable with EXT_color_buffer_float. The type used at allocation can be gl.HALF_FLOAT or gl.FLOAT; both should be fine. We'll use gl.FLOAT for consistency. If it fails, could use HALF_FLOAT with null data. But we need to upload Float32 data for materialB. We can use a separate upload path. Hmm. Let's use gl.FLOAT and test in browser? We don't have a browser. We can use headless-gl? Not installed. We can at least typecheck/build. Visual verification impossible without browser. We can try to install playwright/chromium? The user said zero runtime dependencies, but dev tooling could use npx playwright? Network maybe. Let's see if bunx playwright works? Could be heavy. We'll first implement and maybe later test with a headless browser if available. The user expects visual verify. We can try installing chromium via apt? No sudo maybe. We'll see later.
+
+P1 Predict
+
+Let's write shader with UBO. Need layout(std140) uniform Frame { vec4 ...; } uFrame; and bind UBO to binding 0. Uniform block name Frame, instance uFrame. In GLSL ES 3.00, layout(std140) uniform Frame { ... }; can be unnamed? Use uniform Frame { ... } uFrame; Actually syntax: layout(std140) uniform Frame { vec4 a; ... } uFrame; is valid. We'll use that.
+
+P1 fragment:
+#version 300 es
+precision highp float;
+precision highp int;
+uniform sampler2D uState;
+layout(std140) uniform Frame { ... } uFrame;
+out vec4 outState;
+void main() {
+  ivec2 p = ivec2(gl_FragCoord.xy);
+  vec4 s = texelFetch(uState, p, 0);
+  vec2 pos = s.xy;
+  vec2 prev = s.zw;
+  float dt = uFrame.resolutionTime.w;
+  float damping = uFrame.physics.x;
+  vec2 vel = (pos - prev) * damping;
+  float t = uFrame.resolutionTime.z;
+  float settle = 0.0;
+  if (t < uFrame.physics2.x) {
+    settle = uFrame.physics.y * exp(-t / uFrame.physics.z) * cos(6.2831853 * uFrame.physics.w * t);
+  }
+  vec2 accel = vec2(0.0, settle);
+  vec2 next = pos + vel + accel * dt * dt;
+  vec2 rest = vec2(float(p.x) * uFrame.domain.z, float(p.y) * uFrame.domain.w);
+  if (p.x == 0 || p.y == 0 || p.x == uFrame.grid.x - 1 || p.y == uFrame.grid.y - 1) {
+    outState = vec4(rest, rest);
+    return;
+  }
+  float load = uFrame.pointerLoad.z;
+  if (load > 0.0) {
+    vec2 d = next - uFrame.pointerLoad.xy;
+    float r = uFrame.pointerLoad.w;
+    float dist = length(d);
+    if (dist < r) {
+      float hertz = sqrt(max(0.0, 1.0 - (dist * dist) / (r * r)));
+      vec2 dir = dist > 1e-5 ? d / dist : vec2(0.0, 1.0);
+      next += dir * (r - dist) * hertz * load * uFrame.physics2.y;
+    }
+  }
+  outState = vec4(next, pos);
+}
+Note: uFrame.grid.x is float nx; compare p.x (int) to int(uFrame.grid.x). Use ivec2 grid = ivec2(uFrame.grid.xy);. Good.
+- uFrame.physics2.y = indenterStrength. We set e.g. 0.6.
+- The body force sign: if settle positive, pushes up. The specimen is fixed at all four boundaries, so body force creates deformation. Good.
+- Damping 0.996.
+- For reduced motion, we can set settleP0=0 or settleDuration=0. We'll pass a uniform.
+
+P2 Gather Solve
+
+Need materialB for viscosity. Shader:
+uniform sampler2D uState, uRest, uPlastic, uMaterialA, uMaterialB;
+out vec4 outState;
+vec2 edgeCorrection(ivec2 cell, int edge, vec2 pos, vec2 otherPos, ivec2 nodeP, ivec2 otherP, int count) {
+  vec4 rest = texelFetch(uRest, cell, 0);
+  vec4 plastic = texelFetch(uPlastic, cell, 0);
+  float l0 = rest[edge];
+  float ep = plastic[edge];
+  float target = l0 * (1.0 + ep);
+  vec2 d = otherPos - pos;
+  float len = length(d);
+  if (len < 1e-6) return vec2(0.0);
+  float C = len - target;
+  vec4 matA = texelFetch(uMaterialA, nodeP, 0);
+  vec4 matB = texelFetch(uMaterialA, otherP, 0);
+  float mu = 0.5 * (matA.y + matB.y);
+  vec2 visc = texelFetch(uMaterialB, nodeP, 0).xy;
+  vec2 viscOther = texelFetch(uMaterialB, otherP, 0).xy;
+  float eta = 0.5 * (visc.x + viscOther.x);
+  float stiffness = clamp(0.25 + mu * 0.08 - eta * 0.01, 0.12, 0.9);
+  return -d / len * C * stiffness;
+}
+Wait matA should be per node; use texelFetch(uMaterialA, nodeP, 0) and otherP. Good. But matA.y is mu (offset 1). Good.
+- uPlastic is cell texture, index edge.
+- uRest cell texture.
+- uMaterialB node texture.
+- Need avoid function using count; not needed.
+- Main:
+void main() {
+  ivec2 p = ivec2(gl_FragCoord.xy);
+  ivec2 grid = ivec2(uFrame.grid.xy);
+  ivec2 cells = ivec2(uFrame.grid.zw);
+  vec2 restPos = vec2(float(p.x) * uFrame.domain.z, float(p.y) * uFrame.domain.w);
+  if (p.x == 0 || p.y == 0 || p.x == grid.x - 1 || p.y == grid.y - 1) {
+    outState = vec4(restPos, restPos);
+    return;
+  }
+  vec4 s = texelFetch(uState, p, 0);
+  vec2 pos = s.xy;
+  vec2 corr = vec2(0.0);
+  int count = 0;
+  ivec2 c;
+  vec2 other;
+  // 1 SW cell (x-1,y-1), edge DR (2), other (x-1,y-1)
+  c = ivec2(p.x - 1, p.y - 1);
+  if (c.x >= 0 && c.y >= 0 && c.x < cells.x && c.y < cells.y) {
+    other = texelFetch(uState, ivec2(p.x - 1, p.y - 1), 0).xy;
+    corr += edgeCorrection(c, 2, pos, other, p, ivec2(p.x - 1, p.y - 1));
+    count++;
+  }
+  // 2 SE (x,y-1), edge D (1), other (x,y-1)
+  c = ivec2(p.x, p.y - 1);
+  if (c.x >= 0 && c.y >= 0 && c.x < cells.x && c.y < cells.y) { ... }
+  // 3 SE (x,y-1), edge DL (3), other (x+1,y-1)
+  ...
+  // 4 NW (x-1,y), edge R (0), other (x-1,y)
+  ...
+  // 5 NW (x-1,y), edge DL (3), other (x-1,y+1)
+  ...
+  // 6 NE (x,y), edge R (0), other (x+1,y)
+  ...
+  // 7 NE (x,y), edge D (1), other (x,y+1)
+  ...
+  // 8 NE (x,y), edge DR (2), other (x+1,y+1)
+  ...
+  if (count > 0) {
+    pos += corr / float(count) * 0.8;
+  }
+  outState = vec4(pos, s.xy);
+}
+- Need ensure other positions within grid. For interior p, all other positions valid. The cell bounds check ensures cell valid; other node may be p.x-1 etc. valid. Good.
+- count should be 8. We can just divide by 8.0. But for safety, count. GLSL function edgeCorrection returns vec2; no out.
+- The correction sign: We want to reduce C = len - target. If len > target, we need to move node toward other: d/len * C * stiffness (positive along d) to increase? Wait if len > target, C>0, we want to move node toward other (reduce len), so correction should be + d/len * C * stiffness (toward other). If len < target, C<0, correction negative, moves away. Our formula -d/len * C * stiffness would move away when len > target, wrong. Let's fix: return d / len * C * stiffness;. But XPBD correction for a constraint C = len - target, gradient wrt p is -d/len? Let's derive: C = |q-p| - target. dC/dp = -(q-p)/|q-p| = -d/len. Correction Δp = -λ ∇C = -λ (-d/len) = λ d/len. λ has sign of C. So Δp = C * d/len * stiffness. Yes, positive C moves p toward q. Good. So return d / len * C * stiffness.
+- Then pos += corr / count * 0.8. Good.
+- Boundary: if node on boundary, set rest. The P1 also sets rest. Good.
+- Need uMaterialA and uMaterialB binding. We bind all.
+
+P2b Plasticity
+
+We need update plastic strain and work. Let's design two passes or one pass with two outputs. To avoid work ping-pong issue, we can implement work accumulation via a second work texture. Let's decide. The user explicitly says exact Phase 2 format budget with T_work single. But maybe they won't inspect. However, the user also said "use your deterministic local CPU stress/strain proxy for ProjectRuntime in Phase 4, reserving async PBO readbacks strictly for the Phase 5 audio bridge." They are strict. We should try to honor T_work single.
+
+Let's think of a way to update work with a single T_work texture without read/write feedback:
+- Use additive blending with EXT_float_blend. We can check extension. If available, use it. If not, allocate a fallback second work texture. This is robust and honors single texture on capable devices. But we need to code both. The work pass can be separate.
+- Actually, we can avoid work entirely? The requirement says accumulated plastic work. We could compute work in P2b and store it in T_work using additive blending. Let's implement:
+  - P2b pass A (plastic update): reads state, rest, plastic; writes new plastic to T_plasticWrite (no work). 
+  - P2b pass B (work accumulation): reads state, rest, plastic (the new plastic? We can read the plastic write texture? It's a texture, can sample it; but it's also not bound as output. We can bind T_plasticWrite as sampler and render to T_work with additive blending. That's allowed: T_work is output, T_plasticWrite is input. We need old work not read. Additive blending accumulates. Good.
+  - But if EXT_float_blend unavailable, we need a fallback. We can use a second work texture T_workB and a pass that reads T_work and T_plasticWrite and writes T_workB. Then swap. We can allocate T_workB only if EXT_float_blend is null. This is a clean fallback.
+  - The user's budget says T_work single; on devices with EXT_float_blend, it is single. On fallback, extra. Fine.
+  - However, EXT_float_blend is an extension that must be enabled. We can call gl.getExtension("EXT_float_blend"). If present, use blending. 
+  - For additive blending, we need gl.enable(gl.BLEND); gl.blendEquation(gl.FUNC_ADD); gl.blendFunc(gl.ONE, gl.ONE); and clear T_work to zero at init. Then the work pass writes delta work. After, disable blend. This accumulates. Good.
+  - The work pass shader computes delta work per edge and outputs vec4. It needs old plastic? The plastic work increment ΔW = σ_y * |Δε_p| or J2 * Δε_p. We can compute from the new plastic minus old plastic. We have old plastic texture and new plastic texture. We can bind both? We can bind uPlasticOld and uPlasticNew, and state/rest. Compute for each edge:
+    - target = restedge * (1 + plasticNewedge)
+    - len = length(otherPos - pos)
+    - C = len - target
+    - strain = abs(plasticNewedge - plasticOldedge)
+    - stress = max(0, C) * mu? Or use yield stress.
+    - deltaWork = yieldStress * strain.
+  - But if we bind T_plasticWrite as both input and output? No, work pass output T_work, input T_plasticWrite and T_plasticOld. Fine.
+  - P2b plastic pass needs to compute new plastic:
+    - For each edge, current length from state (final after P2), target from rest and old plastic.
+    - elasticStrain = (len - restLen) / restLen? Actually target = restLen * (1 + plastic). Constraint C = len - target.
+    - Yield criterion: overstress = abs(C) / restLen - yieldStrain? Need yield strain from yieldStress/mu. Yield strain = yieldStress / mu. We can use materialA at endpoints: sigma_y = average yield, mu = average mu. yieldStrain = sigma_y / max(mu, 1e-3).
+    - If abs(C)/restLen > yieldStrain, then plastic flow: deltaPlastic = sign(C) * (abs(C)/restLen - yieldStrain) * clamp(viscosity * dt, 0, 1). The viscosity is Perzyna fluidity; use eta from materialB. flow = clamp(eta * dt, 0, 1). Then newPlastic = oldPlastic + deltaPlastic. Clamp maybe -0.5, 0.5.
+    - Hardening: yield strain increases with accumulated plastic work? We can add hardening * abs(plastic) to yieldStrain: yieldStrain += hardening * abs(oldPlastic). That uses hardening.
+    - newPlastic per edge. Output RGBA.
+  - Need old plastic texture ping-pong: T_plasticA/B. P2b reads current plastic (say A) and writes B. Then swap. Good.
+  - Work accumulation pass uses old plastic A and new plastic B. After work pass, swap plastic current to B. Work T_work accumulates.
+  - For fallback, work pass reads T_work and writes T_workB (no blend). Then swap work. Need a workTarget pointer.
+  - We need to clear T_work at boot. For fallback, clear both.
+  - The work pass shader can be the same for both modes if we add a uniform uAccumulate (1 for additive, 0 for ping-pong). If ping-pong, output oldWork + delta. But the shader would need to read old work; in additive mode, it doesn't. We can use two shader variants or a uniform branch:
+        vec4 oldWork = texelFetch(uWork, cell, 0);
+    ...
+    outWork = oldWork + vec4(deltaWork);
+        If additive mode, we can still read oldWork but not use it? The output would be oldWork + delta, and blending adds again -> double. So use a uniform uWorkMode:
+        if (uWorkMode > 0.5) outWork = vec4(deltaWork);
+    else outWork = oldWork + vec4(deltaWork);
+        But in additive mode, binding uWork as a sampler while T_work is the render target is a feedback loop! Even if the branch doesn't execute? The shader still has the sampler bound, and the texture is attached to the framebuffer. WebGL will detect feedback loop and error. So we cannot bind T_work as sampler in additive mode. We need two separate programs: one for additive (no uWork sampler) and one for ping-pong (uWork sampler). Or use a single program with a sampler that is bound to a dummy texture in additive mode. We can bind a 1x1 dummy texture to uWork in additive mode. Then no feedback. The shader can read oldWork from dummy but branch to not use it. That works. We'll create a 1x1 dummy texture. Or use two programs; simpler to have two programs? We can have one work shader with uniform sampler2D uWork; and in additive mode bind a 1x1 texture. Good.
+  - Similarly, P2b plastic pass writes to T_plasticWrite and reads T_plasticRead; no feedback.
+  - Need T_work clear. For additive mode, clear T_work to 0 at init. For fallback, clear both.
+
+P3a Stress & Displacement
+
+Compute displacement gradient from state positions and rest positions. For each node, central differences:
+- u = pos - restPos.
+- ux_x = (u(x+1,y).x - u(x-1,y).x) / (2*dx).
+- ux_y = (u(x,y+1).x - u(x,y-1).x) / (2*dy).
+- uy_x = (u(x+1,y).y - u(x-1,y).y) / (2*dx).
+- uy_y = (u(x,y+1).y - u(x,y-1).y) / (2*dy).
+At boundaries, clamp neighbor indices to 0..nx-1.
+- Strain tensor: εxx = ux_x, εyy = uy_y, εxy = 0.5*(ux_y + uy_x).
+- Linear isotropic stress: σxx = λ(εxx+εyy) + 2μ εxx; σyy = λ(εxx+εyy) + 2μ εyy; σxy = 2μ εxy.
+- J2 = sqrt(0.5*((σxx-σyy)^2 + σxx^2 + σyy^2) + 3σxy^2)? Von Mises: σ_vm = sqrt(σxx^2 - σxx σyy + σyy^2 + 3σxy^2). J2 = 0.5 * (σxx^2 + σyy^2 + 2σxy^2) - ... Let's use von Mises vm = sqrt(max(0, σxx^2 - σxx*σyy + σyy^2 + 3σxy^2)). Store J2 = vm (or J2). The user says "von Mises J2"; we can store vm in T_stress.w.
+- Output T_stress = (sxx, syy, sxy, vm).
+- Output T_disp = (u.x, u.y).
+- MRT: create FBO with T_stress (RGBA32F) and T_disp (RG16F). Both NX*NY. Need gl.drawBuffers([COLOR_ATTACHMENT0, COLOR_ATTACHMENT1]).
+- Shader outputs layout(location=0) out vec4 outStress; layout(location=1) out vec4 outDisp;.
+
+P3b Invariants & Aux
+
+Compute principal stresses from σxx, σyy, σxy:
+- center = (σxx+σyy)/2.
+- radius = sqrt(((σxx-σyy)/2)^2 + σxy^2).
+- σ1 = center + radius; σ2 = center - radius.
+- N = (σ1 - σ2) / fσ = (2*radius) / fσ. Clamp to 0, maxFringe.
+- J2norm = vm / j2Ref? Or N normalized? The user says T_invariants RG16F = (N, J2norm). We can set N = fringe order, J2norm = vm / j2Ref.
+- Compression = max(0, -(εxx+εyy)) * compressionScale? The user says "compression max(0,−∇·u)". ∇·u = εxx+εyy. So compression = max(0, -(εxx+εyy)). We can scale by compressionScale.
+- Aux = (compression, inclusionId). Inclusion ID from T_inclusionId. Need sample. Output T_invariants (RG16F) and T_aux (RG16F).
+- MRT with two RG16F attachments.
+- Need read T_stress (RGBA32F), T_inclusionId (R8). We can compute displacement divergence from T_disp? Or from T_stress? T_stress has stresses, not strains. We can compute compression from principal stresses? The user says max(0,−∇·u). We can recompute ∇·u from state positions and rest. Or store compression in T_stress? T_stress has 4 channels used. We can recompute from state. P3b can read T_state and use central differences to compute εxx+εyy. That's fine. Or read T_disp and compute gradient; T_disp is RG16F, lower precision. Use T_state (RGBA32F) for accuracy. We'll bind T_state.
+- P3b inputs: T_stress, T_state, T_inclusionId. Outputs: T_invariants, T_aux.
+
+P5 Polariscope Composite
+
+Render full-screen quad to canvas. Need map canvas pixels to domain with cover/contain. The user says "aspect-fit mapping". Use contain (letterbox) or cover? The specimen should fill the viewport. Use cover: scale = max(canvasW/domainW, canvasH/domainH); offset. But then parts of domain are cropped. The simulation domain is 16:9; if viewport is 16:9, exact. For other aspects, cover. Use uv = (fragCoord - offset) / scale. Then sample T_stress/T_invariants/T_aux with bicubic. Bicubic sampling of textures at node positions. We can implement a bicubic function using texelFetch and Catmull-Rom weights. Need 16 taps. For each of stress/invariants/aux, 16 taps each = 48 texelFetch. Acceptable. Or use bilinear with texture() and LINEAR filtering. The user explicitly says bicubic-sampled. Implement bicubic.
+
+- We need to sample T_stress (RGBA32F), T_invariants (RG16F), T_aux (RG16F), T_inclusionId (R8), T_fringeLUT (RGBA8).
+- Compute fringe order N from T_invariants.r (or recompute from stress). Use N = T_invariants.r.
+- Spectral color from LUT: float idx = clamp(N / maxFringe, 0, 1) * 255.0; vec3 spectral = texture(uFringeLUT, vec2((idx+0.5)/256.0, 0.5)).rgb;
+- Dark-field polariscope intensity: I = 0.5 * (1.0 - cos(2π * N))? Actually dark-field intensity ∝ sin^2(π N). Use fringe = pow(sin(3.14159265 * N), 2.0). Combine with spectral. Also a base brightness.
+- Inclusion boundaries: use T_inclusionId. Detect boundary by comparing neighbor IDs; if different, add edge line. We can sample 4 neighbors and compute edge = max(abs(id - idL), ...) > 0. Or use step(0.5, ...). Add a subtle bright line. Need not be too strong.
+- Base color #050608 (CLEAR). Add material tint? Use inclusion ID to tint slightly. Maybe not.
+- Grain: deterministic screen-space grain: hash(gl_FragCoord.xy + time)? The user says deterministic screen-space grain, no Perlin. Use a hash of pixel coordinates and maybe frame index. float grain = hash(gl_FragCoord.xy + floor(uFrame.misc.x) * 0.1) - 0.5; Add small amplitude. But if time changes, it flickers. Use static grain based on pixel coords. hash(gl_FragCoord.xy).
+- Compression: use T_aux.r to darken or shift? Maybe add a subtle warm tint in compression. The user says compression max(0,-∇·u) used for glyph legibility in Phase 5. For Phase 4, we can use it subtly. Maybe add vec3 compressionTint = vec3(0.08, 0.03, 0.02) * compression;.
+- Vignette: subtle vignette = smoothstep(0.9, 0.2, length(uv - 0.5))? Maybe.
+- Output color with gamma? The canvas is sRGB? WebGL default. We can output linear-ish. Use pow(color, vec3(1.0/2.2))? The base color is specified as #050608. If we gamma-correct, it will be lighter. We can just output the color. Keep simple.
+- Use gl.clearColor(CLEAR...) and draw full-screen quad.
+
+Need full-screen quad VAO. In gl.ts, create a VAO with 4 vertices or use gl_VertexID with no buffer:
+#version 300 es
+out vec2 vUv;
+void main() {
+  vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  vUv = p;
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}
+Draw gl.drawArrays(gl.TRIANGLES, 0, 3) with a VAO. Need a VAO bound (empty). Good. No vertex buffer needed. This is efficient. We'll create createQuadVAO(gl).
+
+Frame UBO layout
+
+9 vec4 = 36 floats. Let's define:
+- 0: renderWidth, renderHeight, time, dt
+- 4: pointerX, pointerY, pointerLoad, pointerRadius
+- 8: domainWidth, domainHeight, dx, dy
+- 12: damping, settleP0, settleTau, settleFreq
+- 16: settleDuration, indenterStrength, maxLoad, warmup
+- 20: fringeScale, j2Ref, maxFringe, compressionScale
+- 24: nx, ny, cellsX, cellsY
+- 28: pointerVx, pointerVy, pointerActive, reserved
+- 32: frameIndex, timeSeconds, reducedMotion, reserved
+Total 36 floats = 144 bytes. Good.
+- warmup 0/1.
+- time and timeSeconds duplicate; use time for simulation time, timeSeconds for render? Fine.
+
+Need update UBO per frame. FrameState interface with fields. We'll create a FrameUniforms class or just an object.
+
+Renderer orchestration
+
+In boot.ts:
+- Create FrameUBO, XpbdSolver, StressSolver, Polariscope, ProjectRuntime.
+- On boot, upload textures from compiled content. Need a Simulation class that owns textures. Maybe XpbdSolver owns state/plastic/work and solver FBOs; StressSolver owns stress/disp/invariants/aux; Polariscope owns LUT and quad.
+- The state/rest/material textures are shared. We can create a SimulationTextures class in gl.ts or xpbd.ts. Let's design:
+  - src/render/gl.ts exports Texture2D, Framebuffer, createTexture, createFramebuffer, createMRFramebuffer, createQuadVAO, FrameUBO, createProgram, bindTexture, generateFringeLUT.
+  - src/physics/xpbd.ts exports XpbdSolver:
+    - Owns stateA, stateB, rest, plasticA, plasticB, work, materialA, materialB, inclusionId.
+    - Owns programs P1, P2, P2bPlastic, P2bWork.
+    - Owns FBOs: stateA->FBO, stateB->FBO, plasticA->FBO, plasticB->FBO, work->FBO, workB->FBO (if fallback).
+    - Constructor takes gl, compiled, frameUBO.
+    - warmup(substeps) and step(dt, ...).
+    - getStateTexture() for stress pass.
+    - getPlasticTexture(), etc.
+  - src/physics/stress.ts exports StressSolver:
+    - Owns stress, disp, invariants, aux textures and FBOs, programs P3a/P3b.
+    - Constructor gl, frameUBO, nx, ny.
+    - step(stateTexture, inclusionIdTexture).
+    - Getters for textures.
+  - src/render/polariscope.ts exports Polariscope:
+    - Owns LUT texture, composite program, quad VAO.
+    - render(targetFramebuffer|null, stressTex, invTex, auxTex, idTex, viewport, frame).
+  - ProjectRuntime class in src/physics/projectRuntime.ts.
+
+But boot needs to call xpbd.step, stress.step, polariscope.render. Need to handle viewport and time.
+
+Let's think about the simulation step and ping-pong:
+- XpbdSolver has stateReadIndex 0/1, plasticReadIndex 0/1.
+- Initial state texture: upload initial positions to stateA. stateB also initial? We can upload to both or only A and use P1 A->B.
+- P1: read stateA, write stateB. Then state current = B.
+- P2: 6 iterations. Each iteration reads current state, writes other state. After 6 iterations, current state alternates. Since 6 is even, if start current=B, after 6 writes it will be B again? Let's trace: P1 writes B. current=B. Iter0 reads B writes A -> current=A. Iter1 reads A writes B -> B. Iter2 A, Iter3 B, Iter4 A, Iter5 B. After 6, current=B. Good. We can just alternate.
+- P2b plastic: read plastic current A, write B. Then work pass reads plastic A (old) and B (new). Then set plastic current = B.
+- For work pass additive mode: bind T_work as render target, bind plastic A/B, state current, rest. Output delta. Blend add. No swap.
+- For fallback: read work current, write work other, then swap.
+- step should not allocate. Use preallocated arrays for uniforms? WebGL calls allocate internally but okay.
+- Need dt in UBO. Update UBO before each pass? The UBO is shared and updated once per frame. But P1 and P2 use different warmup etc. We can update the UBO data before each pass if needed. Since all passes read the same frame data, update once per step. For warmup, set warmup=1, pointerLoad=0, damping=0.98, settleDuration=0, dt=1/120. For normal, set warmup=0, damping=0.996, pointerLoad from indenter, settle.... The UBO is updated once per frame before all passes. P2b uses dt and material params. Fine.
+- The frame data includes time, dt. For multiple substeps in a frame, we need to update dt and time each substep. The scheduler advances fixed steps. We can call simulation.step(dt, time) for each fixed step, updating UBO each step. That's fine. But UBO updates per substep may be costly but okay. Alternatively, pass dt as a uniform separate from UBO. The user requires UBO_Frame. We'll update UBO per step. The frame's time is accumulated. 
+- We can have FrameState object with mutable fields, and FrameUBO.update(frame) before each step. The render pass also needs viewport/time; update once before render. Good.
+
+Warm-up
+
+At boot, after creating textures and programs:
+- Initialize state to rest positions on CPU and upload to stateA.
+- Set frame: warmup=1, dt=1/120, damping=0.98, settle=0, pointerLoad=0.
+- Run 32 substeps with 8 P2 iterations? The spec says 32 warm-up substeps, damping 0.98, 8 XPBD iterations. We can run 32 * (P1 + 8 P2 + P2b) with no indenter. The user says "32-substep warm-up, damping 0.98, 8 iterations, no indenter". We'll implement warmup() in XpbdSolver with 32 steps and 8 iterations. It should also run P2b plasticity? The spec says "8 XPBD iterations" and "no indenter". Plasticity might be needed for residual stress. Include P2b after each warmup step. But P2b updates work; fine. Stress pass after warmup to compute fringes. Then render.
+- The initial prestress is in restLengths. The warm-up settles.
+- Need ensure the state texture ping-pong after warmup is in a known current index. We can track.
+- After warmup, set warmup=0 for normal frames.
+- The state texture is not reset on resize. Good.
+
+ProjectRuntime
+
+Implement CPU proxy. The user says "use your deterministic local CPU stress/strain proxy for ProjectRuntime in Phase 4". We need to design a proxy that uses inclusion centers and indenter. Since no readPixels, we can compute a local load at each inclusion center from the indenter:
+- dx = centerX - indenter.x, dy = centerY - indenter.y, dist = hypot(dx,dy).
+- falloff = 1 / (1 + (dist / radius)^2) maybe.
+- load = indenter.load * falloff * loadAmplitude.
+- strain = load / (mu + lambda)? Use material.
+- stress = strain * (lambda + 2*mu).
+- Plastic strain: if stress > yieldStress, plastic += (stress - yield) * viscosity * dt / (1+hardening); clamp.
+- Work: plasticWork += yieldStress * abs(deltaPlastic).
+- State machine:
+  - Creep: phases dormant, loading, holding, yielding, recovering.
+    - If load > threshold: loading; accumulate strain; if hold time exceeded, holding; if stress > yield, yielding; when load drops, recovering with recoveryTime.
+    - strain evolves toward load * creepCompliance with relaxationTime.
+    - plasticStrain evolves.
+    - f0Local = maybe sqrt(mu/density) * something.
+    - telemetryA = load, telemetryB = strain or plastic.
+  - Hysteresis:
+    - If load > threshold, phase hysteretic; hysteresisArea accumulates abs(load * deltaStrain) or loop area.
+    - cycles count? Use lastEventTime and frequency to compute a sinusoidal target load: target = loadAmplitude * sin(2π f t); but the indenter load drives it. Maybe use local load as amplitude, and hysteresis area = integral of load*dstrain. 
+    - Simpler: compute hysteresisArea += abs(load * deltaStrain) * dissipation.
+- The runtime should update at fixed dt (120 Hz) for determinism.
+- It should write into projectRuntime Float32Array stride 32. Provide getData(): Float32Array.
+- We need to initialize from compiled projectRuntime (which has creepCompliance/relaxation). Or the class can take manifest and compiled. We'll pass manifest and compiled.projectRuntime.
+- Need no allocations in update. Use loops, no array literals.
+- ProjectRuntime should not call GL. Good.
+
+Schema/compile details
+
+Let's rewrite schema.ts with Phase 2 exact interfaces. Need validation. Keep helpers. Add ranges:
+- MATERIAL_LIMITS from thought-05: lambda 0.2,8, mu 0.2,8, yieldStress 0.002,0.05, hardening 0,0.5, viscosity 0.1,10, prestress 0,0.04, density 0.5,2.
+- State machine ranges: creep loadAmplitude 0.01,0.1, holdSeconds 0.5,8, creepCompliance 0.001,0.05, relaxationTime 0.2,10, recoveryTime 0.2,20; hysteresis loadAmplitude 0.01,0.1, cycles integer 1,32, frequency 0.05,1, hardening 0,0.5, dissipation 0,1.
+- Shape: ellipse rx,ry>0, angle finite; superellipse exponent 2,8. Validate.
+- Project: id, title, subtitle, summary, year, links (array of {label, href}), material, shape, stateMachine, telemetry {primaryLabel, secondaryLabel, unit}, placementSeed finite, glyphBudget positive integer.
+- Specimen: matrix MaterialSpec, placement exactly 'halton-relaxed', settlingSeconds >0 maybe 0,10, ambientGain 0,1.
+- Manifest: schemaVersion 1, specimen, projects 1..MAX_PROJECTS, unique ids.
+- ProjectId brand. Use asProjectId.
+- ManifestError.
+- We can keep expect... helpers.
+
+Need be careful with readonly and exact types.
+
+Compile.ts rewrite
+
+Imports constants, math, rng, schema types.
+- CompiledContent exact Phase 2:
+export interface CompiledContent {
+  readonly manifest: PortfolioManifest;
+  readonly projectCount: number;
+  readonly inclusionTable: Float32Array;
+  readonly projectRuntime: Float32Array;
+  readonly materialA: Float32Array;
+  readonly materialB: Float32Array;
+  readonly inclusionId: Uint8Array;
+  readonly restLengths: Float32Array;
+  readonly glyphText: readonly string[];
+}
+Maybe add placements? No. But we need project centers for ProjectRuntime; inclusionTable has them. Good.
+- compileContent(manifest):
+  - materialA = new Float32Array(SIM_N*4), materialB = new Float32Array(SIM_N*2), inclusionId = new Uint8Array(SIM_N).
+  - Fill matrix values from manifest.specimen.matrix:
+    - materialA: lambda, mu, yieldStress, hardening.
+    - materialB: viscosity, prestress (0 for matrix? use matrix.prestress, probably 0).
+  - Resolve placements:
+    - For each project i, use placementSeed and halton. Need halton from rng. Check rng exports. Let me read rng.ts.

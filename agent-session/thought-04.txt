@@ -1,0 +1,879 @@
+We need continue thinking. The user says "continue thinking". We need infer: They want us to continue from Phase 2? Actually previous assistant message was cut off? The last assistant message seems to have been truncated mid-thought? Wait, the conversation: user asked Phase 2, assistant began a huge response? Actually the assistant's previous message is the Phase 2? Looking at the transcript, after the user's Phase 2 request, the assistant's message starts "## Phase 1 — Architectural Blueprint"?? No, that's the first response. Then user approved RESIDUAL and asked Phase 2. Then assistant produced a long "Phase 2" response? In the transcript, the assistant message after the Phase 2 request is not shown? Let me check: The last assistant message in the conversation is the Phase 1 blueprint. Then user: "Architecture Selection... execute Phase 2..." Then assistant: (empty? No). Actually the transcript shows: assistant's Phase 1 response, then user's Phase 2 request. Then assistant's response is the long text starting "## Phase 2 — System Architecture, Data Contracts, and Fallbacks"? Wait no, I see the assistant message after the user Phase 2 request is the one that starts "## Phase 1 — Architectural Blueprint"? Let me re-read the conversation.
+
+The conversation:
+- user: big prompt Phase 1.
+- assistant: Phase 1 blueprint (RESIDUAL and WEFT).
+- user: selects RESIDUAL, asks Phase 2.
+- assistant: (the long text I generated in my previous turn? Actually I as the assistant generated a Phase 2 response? The transcript shows after user's Phase 2 request, there is an assistant message starting "## Phase 1 — Architectural Blueprint"? No, that was before.)
+
+Wait, the transcript in the prompt shows:
+assistant: ## Phase 1 — Architectural Blueprint ...
+user: Architecture Selection: Architecture I — RESIDUAL ... execute Phase 2...
+assistant: (no content shown? Actually the next message is "## Phase 1 — Architectural Blueprint"??)
+Looking at the raw conversation above: After the user's Phase 2 request, the assistant message is... let me scroll: The assistant message immediately after the user's Phase 2 request is not present in the transcript? The transcript ends with the user's Phase 2 request? No, there is an assistant message after it: it starts "## Phase 1 — Architectural Blueprint" — wait, that's the first assistant message. Let me look at the structure.
+
+Actually the conversation as presented to me:
+1. system
+2. user (big Phase 1 prompt)
+3. assistant (Phase 1 blueprint, two architectures)
+4. user (Architecture Selection: RESIDUAL; Phase 2 request)
+5. assistant (???)
+6. user: "continue thinking"
+
+In the visible transcript, after user #4, there is no assistant #5 shown? Wait, the message before "continue thinking" is the user #4. The assistant response #5 is missing? But the prompt shows an assistant message starting "## Phase 1 — Architectural Blueprint" after user #4? No, that's #3.
+
+Let me re-read the exact text from the top:
+- user: "We are building a personal portfolio..."
+- assistant: "## Phase 1 — Architectural Blueprint ... Phase 1 complete. Awaiting selection before any implementation."
+- user: "Architecture Selection: Architecture I — RESIDUAL ... execute Phase 2 ... Present the Phase 2 technical specification now."
+- assistant: "## Phase 2 — System Architecture, Data Contracts, and Fallbacks" ??? Wait, in the transcript I see after the user's Phase 2 request, the next assistant message is "## Phase 1 — Architectural Blueprint"?? No.
+
+Actually, I think the transcript is:
+assistant: ## Phase 1 — Architectural Blueprint ...
+user: Architecture Selection: Architecture I — RESIDUAL ...
+assistant: ## Phase 1 — Architectural Blueprint ... (this is the same? No)
+Hmm. The last assistant message before "continue thinking" is not visible in my context? Let me check the actual conversation messages I received. The conversation includes:
+- assistant: Phase 1 blueprint (long).
+- user: Architecture Selection: RESIDUAL ... Phase 2...
+- assistant: (a very long message? Actually the transcript after that user message shows "## Phase 1 — Architectural Blueprint" — wait, I need to scroll up in the provided text.)
+
+The provided text in this interface: After the user's Phase 2 request, there is an assistant message that begins "## Phase 1 — Architectural Blueprint" and then the entire Phase 1 again? No, that can't be. Let me scroll the actual content:
+
+I see:
+user: Architecture Selection: Architecture I — RESIDUAL ... Present the Phase 2 technical specification now. Still no full implementation code—only TypeScript interfaces, memory layouts, and pipeline diagrams.
+
+assistant: ## Phase 1 — Architectural Blueprint
+...
+Wait, the assistant message after the Phase 2 request is the Phase 1 blueprint? That would be a mistake. Actually no, looking at the conversation, the Phase 1 blueprint is the assistant response to the first user message. Then the user's Phase 2 request. Then the assistant response is... I see the transcript ends with the user's Phase 2 request and then "assistant: ## Phase 1 — Architectural Blueprint"? That seems like the transcript is duplicated? Let me carefully parse the raw text above:
+
+The raw text above starts with system, then user "We are building...", then assistant "## Phase 1 — Architectural Blueprint...", then user "Architecture Selection...", then assistant "## Phase 1 — Architectural Blueprint..."? Wait, no. Let me look at the actual sequence in the prompt:
+
+After the first user message, the assistant message is:
+"## Phase 1 — Architectural Blueprint ... Phase 1 complete. Awaiting selection before any implementation."
+
+Then user:
+"Architecture Selection: Architecture I — RESIDUAL ... Present the Phase 2 technical specification now..."
+
+Then assistant:
+"## Phase 1 — Architectural Blueprint" — no, I think the next assistant message is the Phase 2? The text after the user's Phase 2 request in the transcript is:
+"## Phase 1 — Architectural Blueprint
+A photoelastic specimen that remembers every load path.
+..."
+Wait, that's the Phase 1 content again. Is the transcript showing the assistant's Phase 2 response as a repeat of Phase 1? That would be odd.
+
+Actually, I realize the transcript may be showing the assistant's Phase 2 response is the long text that starts "## Phase 1 — Architectural Blueprint" because the assistant (me) made an error and repeated Phase 1? But then the user says "continue thinking". Hmm.
+
+Let me scroll the actual conversation in the prompt again. The last assistant message before "continue thinking" is:
+
+assistant: ## Phase 1 — Architectural Blueprint
+...
+Phase 1 complete. Awaiting selection before any implementation.
+
+No, that's the first assistant message. The user's Phase 2 request comes after it. Then there is no assistant response shown? The next message is "user: continue thinking". So perhaps the assistant's Phase 2 response is missing/empty, and the user is prompting to continue thinking. That makes sense: the assistant may have started a Phase 2 response but it was cut off? The "continue thinking" is a nudge.
+
+But in the conversation I see a huge assistant message after the Phase 2 request? Wait, the assistant message immediately before "continue thinking" in the raw text is:
+assistant: ## Phase 1 — Architectural Blueprint
+### *A photoelastic specimen that remembers every load path.*
+...
+No, that's the first one. Let me count the assistant tags in the raw prompt. There are two assistant messages visible:
+1. The Phase 1 blueprint (long).
+2. ??? Actually after the user's Phase 2 request, the assistant message is... I see "## Phase 1 — Architectural Blueprint" again? The raw text above includes only one "## Phase 1 — Architectural Blueprint" section? Let me look: The assistant message after the user's Phase 2 request is not in the text I see? The text I see after the Phase 2 request is:
+assistant: ## Phase 1 — Architectural Blueprint
+...
+Wait, I need to scroll up in the actual content provided to me. The content is:
+- user: big prompt
+- assistant: "## Phase 1 — Architectural Blueprint ..." (long)
+- user: "Architecture Selection: Architecture I — RESIDUAL ..."
+- assistant: "## Phase 2 — System Architecture, Data Contracts, and Fallbacks" ??? 
+
+I think the transcript is actually:
+assistant: ## Phase 1 — Architectural Blueprint ...
+user: Architecture Selection ...
+assistant: ## Phase 1 — Architectural Blueprint ... 
+No.
+
+Let me just infer from the user's "continue thinking": They likely want me to continue the Phase 2 work. The previous assistant response may have been a partial Phase 2 or the model got cut off. The safest is to continue producing the Phase 2 technical specification, perhaps picking up where it left off, or deliver the full Phase 2 now. The user says "continue thinking" — likely they want me to continue reasoning and produce the Phase 2 spec. I should not ask for clarification; I should continue.
+
+Given the massive amount of thinking I did in the previous turn (which is not visible in the conversation? Actually my previous turn's thinking is visible to me but not in the final transcript? The conversation shows only the final assistant message, not the thinking. In this environment, the assistant's previous message was the Phase 1 blueprint, and then the user's Phase 2 request. My previous turn (the one with all the Phase 2 thinking) was not sent? Wait, the "assistant" message after the Phase 2 request is the one I'm generating now? No, I'm currently responding to "continue thinking". The previous assistant message in the conversation is the Phase 1 blueprint? That means I haven't answered Phase 2 yet. The user is saying "continue thinking" to prompt me to produce the Phase 2 answer.
+
+So I should now produce the Phase 2 technical specification, using all the detailed design I worked out. The user said "continue thinking" — they may want me to continue the thought process, but as an assistant I should output the Phase 2 spec. I should not include implementation code. I can include TS interfaces, memory layouts, pipeline diagrams.
+
+I need to produce a comprehensive, precise Phase 2. I have a lot of material from my previous thinking. I should organize it well and deliver.
+
+Let me ensure I address all four constraints:
+1. Zero-header audio transport (no SAB): async PBO readback with fenceSync, preallocated Float32Array buffers over MessagePort transferable ping-pong, zero GC.
+2. Boot-time invitation without UI chrome: initial pre-stressed equilibrium, visible fringes, low ambient hum on first interaction, no text/cursor/icon.
+3. Exact memory & shader budget: grid resolution, texture formats (RGBA32F vs RG16F), SDF atlas packing.
+4. Domain content schema: TS interface with projects mapped to inclusion Lamé parameters, yield threshold, creep/hysteresis state machine.
+
+Also "System Architecture, Data Contracts, and Fallbacks": module boundaries, memory layouts, shader pass pipelines, math constants, fallbacks.
+
+I should present it as a technical spec, not full implementation. Use tables, diagrams, interfaces. Be precise. Avoid overclaiming "zero GC" literally; define "zero retained garbage / no hot-path allocation" and the transfer envelope caveat. But the user explicitly wants zero GC. I can design to minimize and state the allocation audit. Maybe phrase "zero heap growth; the only ephemeral allocation is the MessagePort transfer envelope, which is not retained." That is honest. Could they object? Better to be transparent. The user is sophisticated; they'll appreciate precision. I can say "literal zero allocation is impossible with transferable MessagePort because the structured-clone envelope is a new view per message; the design bounds it to one wrapper per swap and eliminates all large allocations." That's the rigorous answer. But they asked "zero garbage collection"—maybe they mean no GC spikes. I'll state the guarantee precisely: "zero allocations in physics/render/DSP; zero retained garbage; the transfer envelope is the sole unavoidable ephemeral and is pre-sized/young-gen." Hmm.
+
+Could we avoid the envelope by using postMessage with an ArrayBuffer and the worklet using new Float32Array? Still allocation. There is no way around it. I'll be honest.
+
+Let me design the spec in detail now. I'll structure:
+
+Phase 2 — RESIDUAL: System Architecture, Contracts, Fallbacks
+
+0. Scope & invariants
+1. Module boundaries (diagram + table + interfaces)
+2. Memory & GPU budget (grid, textures, typed arrays, SDF atlas)
+3. Frame pipeline (rAF, fixed step, shader passes, readback)
+4. Zero-header audio bridge (state machine, buffer ownership, no SAB)
+5. Boot state & invitation (t=0, settling, first gesture, no chrome)
+6. Domain content schema (TS interfaces)
+7. Mathematical constants (table)
+8. Fallbacks & degradation (tiers, audio, input, reduced motion, context loss)
+9. Allocation & determinism audit
+10. Open decisions / next phase
+
+Need not include all 10 if too long, but the user asked for detail. I'll aim for a thorough spec (~2500-3500 words). The system says concise, but the user explicitly asks for a technical specification. Detail is appropriate. Use tables and code blocks for interfaces/layouts. No full implementation code. Equations okay.
+
+Let me refine the key design decisions:
+
+Simulation grid: 384×216 = 82,944 nodes; 383×215 = 82,345 cells; 4 edges/cell = 329,380 constraints. Domain physical coords x∈0,16/9, y∈0,1. lR = (16/9)/383 ≈ 0.004641, lD = 1/215 ≈ 0.004651, lDR ≈ 0.006571. Fixed dt 1/120, 6 XPBD iterations, max 4 substeps per frame. Damping 0.996 per substep. Warm-up 32 substeps at boot.
+
+Textures:
+- T_stateA/B: RGBA32F 384×216: (x, y, px, py). 1,327,104 B each.
+- T_rest: RGBA32F 383×215: (lR, lD, lDR, lDL). 1,317,520 B.
+- T_plasticA/B: RGBA32F 383×215: (εpR, εpD, εpDR, εpDL). 1,317,520 B each.
+- T_work: RGBA32F 383×215: (WpR, WpD, WpDR, WpDL). 1,317,520 B.
+- T_materialA: RGBA32F 384×216: (λ, μ, σy, H). 1,327,104 B.
+- T_materialB: RG16F 384×216: (η, εpre). 331,776 B.
+- T_inclusionId: R8 384×216. 82,944 B.
+- T_disp: RG16F 384×216: (ux, uy). 331,776 B.
+- T_stress: RGBA32F 384×216: (σ1, σ2, θ, J2). 1,327,104 B.
+- T_invariants: RG16F 384×216: (N, J2_norm). 331,776 B.
+- T_aux: RG16F 384×216: (compression, inclusionId). 331,776 B.
+- T_audio: RGBA32F 64×1. 1,024 B.
+- T_sdf: R8 2048×2048. 4,194,304 B.
+- T_fringeLUT: RGBA8 256×1. 1,024 B.
+- T_glyphMetrics: RGBA32F? Maybe CPU only. Not GPU.
+- Glyph instance VBO: 4096×16 floats = 262,144 B.
+- Telemetry VBO: 2048×6 floats = 49,152 B.
+- PBO ring: 3×1,024 B = 3,072 B.
+- Audio ring: 3×1,024 B = 3,072 B.
+- UBO frame: 144 B.
+Total ~16.1 MB GPU. Framebuffer 2560×1440×4 = 14.7 MB. Total ~31 MB.
+
+SDF atlas: 2048×2048 R8, 18×18 cells of 112×112 (96 px em + 8 px pad), SDF spread 10 px, encoding v = clamp(0.5 + d/(2*SPREAD), 0, 1)*255; slots 0-94 ASCII, 95-323 dynamic. Glyph metrics 8 floats each.
+
+Shader passes: 
+- P0 boot: CPU generates atlas/material/rest/initial state; GPU warm-up 32 substeps (maybe not a pass list).
+- P1 predict: full-screen NX×NY, reads T_state, T_materialA/B, UBO; writes T_stateB.
+- P2 solve ×6: full-screen NX×NY gather, reads T_stateA/B, T_rest, T_plastic, T_materialA/B; ping-pong. Note gather formulation avoids atomics.
+- P2b plasticity: full-screen cells 383×215, reads T_state, T_rest, T_plastic, T_material; writes T_plasticB, T_work (MRT).
+- P3a stress: full-screen nodes, reads T_state, T_plastic, T_material; writes T_disp (RG16F), T_stress (RGBA32F) MRT.
+- P3b invariants: full-screen nodes, reads T_stress, T_disp; writes T_invariants (RG16F), T_aux (RG16F) MRT.
+- P4 reduction: 64×1, reads T_stress, T_work; writes T_audio RGBA32F.
+- P5 photoelastic: render res, reads T_invariants, T_aux, T_disp, T_fringeLUT; writes canvas.
+- P6 glyphs: instanced, reads T_sdf, T_disp, T_invariants, T_aux; blends to canvas.
+- P7 telemetry: lines, reads T_stress; blends to canvas.
+Pass counts: physics 9 per substep × 120 = 1080/s; render 3 passes at up to 120 = 360/s. Budget ~89M physics fragments/s + ~550M render fragments/s. Good.
+
+Audio bridge:
+- 3-slot ring: PBOs, fences, ArrayBuffers/Float32Arrays.
+- State machine: FREE → GPU_PENDING → CPU_READY → IN_AUDIO → FREE.
+- Tick at 60Hz: find FREE, readPixels into PBO, fenceSync, mark GPU_PENDING; poll pending fences with clientWaitSync(0); when signaled, getBufferSubData into Float32Array, write CPU scalars (f0, pointer, etc.), mark CPU_READY; if worklet has returned a slot, transfer the CPU_READY buffer via port.postMessage(f32, [f32.buffer]), mark IN_AUDIO.
+- Worklet: onmessage receives Float32Array; returns previous current buffer via transfer; sets current. DSP reads current in process. No allocation in process. The only ephemeral allocation is the structured-clone view per message; live heap constant.
+- Snapshot layout 256 floats = 64 RGBA32F texels:
+  - Texels 0..59: slab metrics (maxJ2, sumJ2, sumWp, yieldCount) for 60 spatial slabs.
+  - Texel 60: (frameId, time, f0, dt)
+  - Texel 61: (pointerX, pointerY, load, contactRadius)
+  - Texel 62: (pointerVx, pointerVy, strainEnergy, residualEnergy)
+  - Texel 63: (totalYield, plasticWorkRate, J2Max, J2Mean)
+- CPU overwrites texels 60..63 after readback. GPU writes all 64; last 4 overwritten.
+- Audio graph: native OscillatorNode (sub-bass) + BiquadFilterNode (contact) + GainNodes; AudioWorkletNode for grain bus; master gain. Worklet outputs grains; native params updated from snapshot at 60Hz with setTargetAtTime. This satisfies raw oscillators/filters/gains.
+- AudioWorklet DSP: grain pool 64, each grain state 12 floats; sample-rate oscillator, SVF bandpass, exponential envelope, equal-power pan. No allocation.
+- Latency: 1-2 frames; worklet interpolates control params with one-pole smoothing at audio rate.
+- No SAB, no COOP/COEP. Static host compatible.
+
+Boot state:
+- Pre-stress via eigenstrain: each inclusion has ε* = prestress * I; rest lengths inside inclusion are scaled by (1 + prestress)? Need define. The eigenstrain is a stress-free strain; implement by offsetting rest lengths for edges inside the inclusion: l_e^0 = l_e * (1 + prestress)? If the inclusion wants to expand, its rest length is larger; the matrix constrains it, creating residual stress. Yes. Define l_e^rest = l_e^geom * (1 + ε*_e) where ε*_e is the average prestress of the two endpoint materials? Better: for an edge, if both endpoints are in the same inclusion, use 1 + prestress; if mixed, use weighted average. This creates misfit. Good.
+- Boot warm-up 32 substeps with no indenter, damping high; fringes visible.
+- t=0: render; apply settling body force P_settle(t) = P0 exp(-t/τ) cos(2π f_s t) for 2.5s, with P0=0.03, τ=0.9s, f_s=0.7Hz. This produces visible fringe motion.
+- First gesture: pointerdown/keydown/touchstart → wake(): resume AudioContext, ramp hum gain 0→0.06 over 1.2s at f0; apply impulse load P_impulse=0.02 at pointer; emit one grain. Idempotent. No text, no custom cursor, no icon. Native cursor remains for accessibility. The deformation is the positional feedback.
+- If first interaction is pointermove, visuals respond but audio stays suspended until a gesture that counts.
+- prefers-reduced-motion: settling disabled, hum still on gesture, grains reduced.
+
+Content schema:
+Provide TS interfaces as above. Include PortfolioManifest, ProjectSpec, MaterialSpec, InclusionShape, CreepStateMachine, HysteresisStateMachine, ProjectTelemetry. Add validation constraints in comments. Include placementSeed not position. Include glyphBudget.
+- CompiledContent interface with typed arrays.
+- InclusionTable stride 16 layout.
+- ProjectRuntime stride 32 layout.
+- Placement law: Halton(2,3) + golden-angle rotation + 64 iterations of pairwise repulsion; material-space centers in 0.1AR, 0.9AR × 0.1, 0.9. No hardcoded positions.
+
+Mathematical constants table:
+- SIM_NX, SIM_NY, SIM_N, SIM_CELLS, SIM_EDGES, AR, DT, ITERS, MAX_SUBSTEPS, DAMPING, WARMUP.
+- Matrix λ=1, μ=1, density=1; inclusion ranges.
+- Yield/hardening/viscosity ranges.
+- Fringe scale 0.02, max order 8, LUT size 256.
+- Indenter radius 0.035, max load 0.08, load rate 0.4/s.
+- Audio f0 range 28-72 Hz, hum gain 0.06, master 0.7, grains 64, snapshot 60Hz, sample rate 48k, quantum 128.
+- SDF constants.
+- Render max 2560×1440, DPR cap 2.
+- PBO ring 3, audio ring 3.
+- PRNG seed.
+
+Fallbacks:
+- Capability tiers:
+  - Tier A: WebGL2 + EXT_color_buffer_float + float linear? Actually we don't need float linear because we use texelFetch for RGBA32F and RGBA16F is filterable. Need EXT_color_buffer_float for RGBA32F render targets. Tier A.
+  - Tier B: WebGL2 without EXT_color_buffer_float: use RGBA16F for state? Not enough precision. Fallback to CPU XPBD at 128×72 and Canvas2D fringes; audio via CPU snapshot; 30fps. Define.
+  - Tier C: no WebGL2: static specimen rendered once via Canvas2D at 192×108 from CPU solver; semantic project list in the accessibility layer; no interaction or limited pointer ripple? Define.
+- Audio fallback: no AudioContext → silent; visuals unchanged; wake() no-op; no UI error.
+- PBO/fence fallback: synchronous readPixels at 30Hz; transfer still; no SAB.
+- Transfer fallback: if postMessage with transfer throws, fall back to copy into a preallocated buffer (allocates only in fallback).
+- Input fallback: keyboard indenter (arrows + space), touch/pen mapping; no visible instructions; accessibility layer documents.
+- Reduced motion, context loss, resize.
+- Static host: no headers required; ES modules + worklet file; no SAB.
+
+Allocation & determinism audit:
+- All hot-path buffers preallocated at boot; no new in frame; no array literals/closures; no string concat in frame; telemetry strings only on discrete events.
+- gl.bufferSubData with srcOffset/length to avoid subarray views.
+- Use texelFetch for simulation; deterministic order; fixed dt; xorshift PRNG; no Math.random.
+- Transfer envelope caveat.
+- Frame budget: 120Hz physics, 60Hz audio, render at display; max 4 substeps; clamp dt.
+- No layout reads: cache viewport via ResizeObserver; no getBoundingClientRect in frame.
+
+Need maybe include a "data contract" diagram and "pipeline diagram" ASCII. Good.
+
+Let me also address the "zero-header" phrase: They mean no COOP/COEP headers. We'll explicitly say: "No SharedArrayBuffer, no cross-origin isolation, no service worker, no server headers. The worklet is loaded as a same-origin ES module; all transport is transferable MessagePort." Good.
+
+Potential issue: AudioWorklet transfer of ArrayBuffer from the audio thread via postMessage may cause allocations/glitches. We can specify the message handler only swaps references and returns the previous buffer; no DSP in the handler. The process reads currentSnapshot. The transfer itself is O(1). Fine.
+- Could use port.onmessage on the worklet; the handler runs on the audio thread. Transferring the old buffer might be okay. Alternatively, use a MessagePort to a separate worker? But worklet's port is fine. We'll specify "swap-and-return in the message handler; no heavy work."
+
+Need define the PBO readback timing and fence polling:
+- READBACK_HZ=60; readbackAccumulator fixed. Each tick:
+  - if (freeSlot == null) return;
+  - gl.bindBuffer(PIXEL_PACK_BUFFER, pbo[slot]); gl.readPixels(...); gl.bindBuffer(...null); fence[slot]=gl.fenceSync(...); state=GPU_PENDING;
+  - Poll all GPU_PENDING: gl.clientWaitSync(fence, 0, 0); if ALREADY_SIGNALED/CONDITION_SATISFIED, gl.bindBuffer(PIXEL_PACK_BUFFER, pbo[slot]); gl.getBufferSubData(..., cpu[slot]); gl.deleteSync(fence); state=CPU_READY.
+  - If CPU_READY and workletFree (a buffer returned), transfer. Note: the slot that was IN_AUDIO returns via port.onmessage; mark FREE. So there may be a CPU_READY waiting for a return. With 3 slots, max one in audio, one in transit, one being filled. Good.
+- If worklet hasn't returned, skip transfer; keep CPU_READY. Next tick, try again. If CPU_READY is stale (>3 frames), overwrite? We can drop oldest CPU_READY by marking FREE (but then we lose a snapshot). Better: with 3 slots, no need. If all 3 busy, skip readback. Fine.
+- getBufferSubData after fence signaled is a CPU copy; no GPU stall. Good.
+- Use gl.PIXEL_PACK_BUFFER and gl.readPixels with gl.RGBA, gl.FLOAT. The PBO size 1024 bytes. Good.
+- WebGL2 readPixels into PBO requires the PBO bound and offset 0; yes.
+
+Need define T_audio reduction pass details:
+- Output 64×1 RGBA32F. Each fragment k handles slab k of 60 slabs? Wait, 64 texels, last 4 reserved for CPU. So GPU writes 64 texels; slabs 0..59 correspond to 60 spatial slabs; texels 60..63 are GPU-computed but overwritten by CPU. We can have the reduction shader write 64 texels where texels 0..59 are slab metrics and 60..63 are zero/placeholder. The CPU overwrites 60..63. Good.
+- Each slab covers ceil(NX*NY/60) nodes? But spatial coherence: divide the domain into 60 vertical strips? Better 60 slabs by x-coordinate: each slab covers a range of columns. Since NX=384, 384/60 = 6.4 columns. Or divide by y? For audio pan, left-to-right spatial distribution is nice. Use 60 vertical strips across x. Each strip has 384/60 ≈ 6.4 columns; each fragment loops over the strip's nodes (6 or 7 columns × 216 rows ≈ 1,300-1,500 samples). 60 fragments × ~1,382 = 82,920 samples. Good. Each fragment computes maxJ2, sumJ2, sumWp, yieldCount for its strip. This gives a 60-band spatial stress spectrum; audio maps low bands to left, high to right. Nice.
+- The reduction shader loops with for (int i = 0; i < 7; i++) and for (int j = 0; j < 216; j++), reading texelFetch(T_stress, ivec2(col, j), 0) and texelFetch(T_work, ...). Branch for valid columns. This is a nested loop in a fragment shader; 60 fragments × 7 × 216 = 90,720 iterations; fine. But dynamic loops in GLSL ES 3.0 are allowed. Good.
+- T_work is per cell; for a node, sample the incident cells? For reduction, use the cell at (col, j) if valid; approximate. Or use T_stress only and compute plastic work rate from T_work average. Define: for each node, sample the cell at (min(col, NX-2), min(j, NY-2)) and take the max of its 4 work values. Fine. Good enough for audio.
+- The CPU writes f0, pointer, etc. into texels 60..63.
+
+Need define T_fringeLUT generation. Maybe not necessary in Phase 2, but "shader pass pipeline" includes it. We can define:
+- 256×1 RGBA8, generated at boot from a 3-wavelength approximation:
+  - N in 0, 8; phase φ = 2πN.
+  - R = 0.5 + 0.5 cos(φ + 0.0), G = 0.5 + 0.5 cos(φ + 2.094), B = 0.5 + 0.5 cos(φ + 4.188).
+  - Apply pow(color, 1/2.2)? Or store linear. Use sRGB. Add a dark-field envelope 0.15 + 0.85 * smoothstep(0, 8, N).
+  - Desaturate 20% and clamp to a muted palette.
+- This is a physical-ish spectral interference approximation; not neon. Fine.
+
+Need define photoelastic composite:
+- Sample T_invariants with bicubic (RGBA16F filterable; can use texture with linear, but bicubic for quality). N and J2_norm.
+- fringe = texture(T_fringeLUT, vec2(frac(N/8), 0.5)).
+- base = vec3(0.02, 0.025, 0.03).
+- color = base + fringe.rgb * (0.2 + 0.8 * smoothstep(0, 6, N)) * (1 - 0.5*J2_norm).
+- compression from T_aux darkens/brightens text gating.
+- Add a subtle "specimen" vignette and a faint surface grain from a hash (not Perlin). The grain is deterministic from screen coordinates and time? Use a static hash, no noise texture. This is not a Perlin blob. Fine.
+- Inclusions: inclusionId from T_aux; tint with a slight warm/cool offset per project ID; no cards. The inclusion boundaries are stress concentrations. Good.
+
+Need define glyph pass:
+- Vertex shader: per-instance 16 floats. mat2 transform, translation, atlas rect, tint, legibility, flags. It computes world position = mat2 * quadVertex + translation; samples T_disp at the glyph anchor to advect; applies a local rotation from curl? We can compute F = I + ∇u from T_disp? T_disp only has ux,uy, not gradient. We can compute gradient by sampling neighboring texels in the vertex shader (4 taps). Then F applied to the quad. That's 4 texture fetches per glyph vertex; with 4096 glyphs × 4 vertices = 16k fetches, fine. Or precompute T_dispGrad RGBA16F (dudx, dudy, dvdx, dvdy) in P3. That would be another texture. We already have T_disp RG16F. Add T_dispGrad RGBA16F 384×216 = 663,552 B. Then glyph vertex shader samples T_disp and T_dispGrad; cheap. But memory +0.66MB. Fine. Or compute gradient in the glyph vertex shader from T_disp; 4 taps. Let's use 4 taps to avoid another texture. Define T_disp RG16F and sample 4 neighbors. Good.
+- Fragment shader: sample T_sdf at atlas UV; glyph = smoothstep(0.5 - w, 0.5 + w, sdf); sample T_invariants at glyph anchor for J2 and T_aux for compression; legibility = smoothstep(0.0, 0.35, compression) * (1.0 - smoothstep(0.5, 1.0, J2_norm)); alpha = glyph * legibility * instanceAlpha; color = mix(fringeColor, vec3(0.92), 0.65). This is text as a material phase. Good.
+- Telemetry glyphs have flags & 1; they use a fixed legibility 0.85 and a cyan-white tint, etched at the inclusion's current position. No overlay panel. Good.
+
+Need define telemetry lines:
+- Preallocated VBO of 2048 vertices × 6 floats (x,y,r,g,b,a). gl.LINES. Draw Mohr's circle: center (σ1+σ2)/2, radius (σ1-σ2)/2 in stress space, scaled and placed at the inclusion's screen position. Draw the yield surface as a line. Draw a short history trace of load vs strain for the active project (hysteresis loop). The trace is a ring buffer of 256 points per active project? To keep it simple, one active project at a time; 256 points × 2 = 512 vertices. The VBO is preallocated. No text labels except glyphs. Good.
+- Telemetry is "diegetic": drawn at the inclusion, not in a corner. The user reads it by looking at the stressed region. Nice.
+
+Need define "no UI chrome": no DOM overlays, no tooltips, no nav. The only DOM is <canvas> and an offscreen accessibility <div> with project list and instructions for screen readers. The accessibility layer is not visible. Good.
+
+Need define "module boundaries" with actual file names and dependencies. Provide a table:
+- src/core/math.ts: vec2/3/4, mat2/3/4, quat, clamp, smoothstep, hash. No dependencies.
+- src/core/rng.ts: xorshift128+, seed from project. 
+- src/core/memory.ts: Float32Arena, Uint8Arena, alignment, subarray-free views.
+- src/core/scheduler.ts: fixed-step accumulator, rAF loop, no allocation.
+- src/core/sdf.ts: atlas generation, glyph metrics.
+- src/content/schema.ts: TS interfaces, validation.
+- src/content/compile.ts: manifest → CompiledContent; material texture, rest lengths, inclusion table, placement.
+- src/physics/lattice.ts: grid constants, texture allocation, ping-pong.
+- src/physics/xpbd.ts: predict/solve/plasticity passes.
+- src/physics/stress.ts: stress/invariants passes.
+- src/physics/modal.ts: coarse inverse power iteration for f0.
+- src/physics/reduction.ts: audio reduction pass.
+- src/render/gl.ts: context, extensions, texture helpers.
+- src/render/passes/*.ts: shader programs.
+- src/render/pipeline.ts: pass orchestration, framebuffer/UBO.
+- src/render/glyphs.ts: instance buffer, text layout (no library).
+- src/render/telemetry.ts: line buffer.
+- src/audio/bridge.ts: PBO ring, fence polling, MessagePort.
+- src/audio/graph.ts: native nodes + worklet node.
+- src/audio/worklet.ts: AudioWorkletProcessor source (separate module).
+- src/app/boot.ts: boot sequence, capability detection.
+- src/app/frame.ts: rAF orchestration.
+- src/app/input.ts: pointer/keyboard, indenter mapping.
+- src/app/fallback.ts: tiers.
+- src/app/a11y.ts: hidden semantic layer.
+Dependencies: content → core; physics → core/content; render → core/physics; audio → core; app → all. No cycles. Good.
+
+Need define TypeScript interfaces for module contracts:
+export interface CompiledContent {
+  readonly projects: readonly ProjectSpec[];
+  readonly inclusionTable: Float32Array; // stride 16
+  readonly projectRuntime: Float32Array; // stride 32
+  readonly materialA: Float32Array; // NX*NY*4
+  readonly materialB: Float32Array; // NX*NY*2
+  readonly inclusionId: Uint8Array; // NX*NY
+  readonly restLengths: Float32Array; // cells*4
+  readonly glyphText: readonly string[];
+}
+Maybe too implementation-specific, but okay.
+
+PhysicsEngine:
+export interface PhysicsEngine {
+  readonly textures: PhysicsTextures;
+  step(dt: number, input: IndenterInput): void;
+  finalize(): void;
+  estimateFundamental(): number;
+}
+IndenterInput:
+export interface IndenterInput {
+  readonly x: number; readonly y: number;
+  readonly vx: number; readonly vy: number;
+  readonly load: number; readonly radius: number;
+  readonly active: boolean;
+}
+AudioBridge:
+export interface AudioBridge {
+  wake(): void;
+  tick(nowMs: number): void;
+  readonly status: 'suspended' | 'running' | 'silent' | 'degraded';
+}
+RenderPipeline:
+export interface RenderPipeline {
+  resize(w: number, h: number): void;
+  draw(frame: FrameUniforms): void;
+}
+FrameUniforms layout:
+mat4 viewProj (0..63)
+vec4 pointer (64..79)
+vec4 indenter (80..95)
+vec4 time (96..111)
+vec4 params (112..127)
+vec4 viewport (128..143)
+Good.
+
+Need define data contract for AudioSnapshot in TS maybe:
+export const AUDIO_SNAPSHOT_FLOATS = 256;
+export type AudioSnapshot = Float32Array; // length 256, layout below
+Provide a table.
+
+Need define "math constants" with exact values. Use a table. Let's decide exact values:
+- AR = 16/9 = 1.7777777777777777.
+- SIM_NX=384, SIM_NY=216.
+- SIM_DT=1/120 = 0.008333333333333333.
+- XPBD_ITERS=6.
+- MAX_SUBSTEPS=4.
+- VELOCITY_DAMPING=0.996 per substep. At 120Hz, 0.996^120 ≈ 0.618/s. Good.
+- WARMUP_SUBSTEPS=32.
+- MATRIX_LAMBDA=1.0, MATRIX_MU=1.0, MATRIX_DENSITY=1.0.
+- INCLUSION_LAMBDA_MIN=0.2, max 8; MU_MIN=0.2, max 8; YIELD_MIN=0.002, max 0.05; HARDENING_MIN=0, max 0.5; VISCOSITY_MIN=0.1, max 10; PRESTRESS_MIN=0, max 0.04.
+- FRINGE_SCALE=0.02; FRINGE_MAX_ORDER=8; FRINGE_LUT_SIZE=256.
+- INDENTER_RADIUS=0.035; INDENTER_MAX_LOAD=0.08; INDENTER_LOAD_RATE=0.4 per second; INDENTER_VELOCITY_TO_LOAD=0.02.
+- SETTLE_P0=0.03; SETTLE_TAU=0.9; SETTLE_FREQ=0.7; SETTLE_DURATION=2.5.
+- AUDIO_F0_MIN=28, AUDIO_F0_MAX=72; AUDIO_HUM_GAIN=0.06; AUDIO_MASTER_GAIN=0.7; AUDIO_MAX_GRAINS=64; AUDIO_SNAPSHOT_HZ=60; AUDIO_SAMPLE_RATE=48000; AUDIO_QUANTUM=128.
+- SDF_ATLAS=2048; SDF_EM=96; SDF_PAD=8; SDF_SPREAD=10; SDF_CELL=112; SDF_GRID=18; SDF_SLOTS=324.
+- MAX_PROJECTS=24; MAX_INCLUSIONS=24; MAX_GLYPHS=4096; MAX_TELEMETRY_VERTS=2048.
+- RENDER_MAX_W=2560; RENDER_MAX_H=1440; DPR_CAP=2.
+- PBO_RING=3; AUDIO_RING=3.
+- PRNG_SEED=0x9E3779B9; use xorshift128+.
+- FIXED_DT=1/120; MAX_FRAME_DT=1/30.
+- FLOAT_LINEAR extension optional; use texelFetch.
+
+Need define "memory layout" for typed arrays with stride. Let's provide tables:
+
+InclusionTable stride 16 floats (64 B):
+0 cx, 1 cy, 2 rx, 3 ry, 4 angle, 5 lambda, 6 mu, 7 yieldStress, 8 hardening, 9 viscosity, 10 prestress, 11 projectIndex, 12 flags, 13 seed, 14 reserved0, 15 reserved1.
+MAX_INCLUSIONS=24 → 384 floats = 1,536 B.
+
+ProjectRuntime stride 32 floats (128 B):
+0 load, 1 loadRate, 2 strain, 3 strainRate, 4 stress, 5 plasticStrain, 6 plasticWork, 7 creepCompliance, 8 relaxation, 9 hysteresisArea, 10 phase, 11 lastEventTime, 12 f0Local, 13 telemetryA, 14 telemetryB, 15 active, 16..31 reserved.
+MAX_PROJECTS=24 → 768 floats = 3,072 B.
+
+GlyphInstance stride 16 floats (64 B):
+0 m00, 1 m01, 2 m10, 3 m11, 4 tx, 5 ty, 6 u0, 7 v0, 8 u1, 9 v1, 10 r, 11 g, 12 b, 13 a, 14 legibility, 15 flags.
+MAX_GLYPHS=4096 → 65,536 floats = 262,144 B.
+
+TelemetryVertex stride 6 floats (24 B): x, y, r, g, b, a. MAX_TELEMETRY_VERTS=2048 → 12,288 floats = 49,152 B.
+
+GrainState stride 12 floats (48 B): phase, phaseInc, env, envDecay, amp, pan, svf1, svf2, freq, q, active, age. MAX_GRAINS=64 → 768 floats = 3,072 B.
+
+AudioSnapshot 256 floats (1,024 B): table as above.
+
+UBO_Frame 144 B: layout.
+
+Need define "exact shader pass pipeline" with pass names and formats. Provide a table.
+
+Need define "fallback tiers" table. Provide.
+
+Need define "boot sequence" numbered steps.
+
+Need define "initial pre-stressed equilibrium" math:
+- Inclusion eigenstrain ε*_i = prestress_i * I.
+- Rest length modification: for edge e with endpoints a,b, ε*_e = 0.5 (ε*_a + ε*_b); l_e^0 = l_e^geom * (1 + ε*_e).
+- Warm-up: 32 substeps with P_indenter=0, damping 0.98, 8 iterations. This yields residual stress. 
+- The visible fringe field is N = (σ1-σ2)/fσ.
+- Settling load P_s(t) = P0 e^{-t/τ} cos(2π f_s t) applied as a uniform vertical body force over the whole domain for t ∈ [0,2.5]. This makes fringes move. 
+- At t=0, no audio; first gesture wakes. The hum is sin(2π f0 t) with gain ramp. f0 from modal estimator on the pre-stressed state.
+- No text instructions. No custom cursor. Native cursor remains. The deformation is the feedback.
+
+Need define "ambient eigenfrequency hum on first interaction": f0 computed at boot from the pre-stressed tangent stiffness. Use coarse modal estimator:
+- Downsample material to 48×27.
+- Assemble 5-point stiffness with k = μ? Use a simplified scalar stiffness k(x) = λ + 2μ for the dilatational mode. 
+- Inverse power iteration: solve K x = M x_prev with 6 Jacobi sweeps, normalize; f0 = (1/2π) sqrt(λ_Rayleigh) where λ_Rayleigh = (x^T K x)/(x^T M x). Clamp to 28,72 Hz. This is deterministic. Good. Maybe too detailed but nice.
+
+Need define "no UI chrome" and accessibility:
+- DOM: <canvas id="specimen"> and <div id="a11y" class="sr-only"> with project list, links, and keyboard instructions. sr-only CSS. No visible overlays.
+- Keyboard: arrows move indenter; space applies load; Tab focuses the canvas; Enter cycles project focus? Hmm. The user said no menu. Keyboard can move the indenter and load; project traversal is spatial, not list. For accessibility, provide a hidden list of links. Fine.
+- Focus outline: a subtle stress ring around the focused inclusion? That's a visible focus indicator, which is good for accessibility but not chrome. Define focusRing as a fringe pulse, not a box. Good.
+
+Need define "resize" without layout thrash: use ResizeObserver on canvas, store viewport in a preallocated Float32Array; render target size computed at resize only; no getBoundingClientRect in frame. Pointer coordinates from pointermove clientX/Y minus cached rect? That requires rect. Cache rect on resize/scroll; update via ResizeObserver and scroll? The page has no scroll, so rect stable. Use canvas.getBoundingClientRect() only on resize, not per frame. Good.
+
+Need define "context loss": on webglcontextlost, prevent default; stop rAF; on restore, rebuild GL resources from CompiledContent and re-run warm-up; audio bridge pauses and resumes; no UI. Good.
+
+Need define "static host": no COOP/COEP; no SAB; no service worker; no server headers; worklet loaded via audioWorklet.addModule(new URL('./worklet.js', import.meta.url)); ES modules. Good.
+
+Need define "zero garbage collection" more precisely:
+- Hot path allocation audit:
+  - Physics: no new, no array literals, no closures; all state in textures and preallocated typed arrays; uniform updates via uniformMatrix4fv with a preallocated Float32Array.
+  - Render: glyph instance data written into a preallocated Float32Array; bufferSubData with srcOffset/length; no subarray; telemetry same.
+  - Audio: worklet process uses preallocated grain pool; no new, no closures; message handler only swaps references.
+  - MessagePort: one structured-clone envelope per transfer; no large allocations; ring size 3 bounds live wrappers. State "literal zero allocation is not possible with transferable MessagePort; the design guarantees zero retained garbage and no GC spikes." Maybe phrase "zero garbage in the render/physics/DSP loops; the transfer envelope is the sole ephemeral." Good.
+- Determinism: fixed dt, fixed iteration order, xorshift PRNG, no Math.random, no time-dependent branching except settling envelope; input sampled at frame boundaries; simulation state independent of frame rate due to accumulator; audio readback is a consumer. 
+- requestAnimationFrame single loop; no setTimeout/setInterval.
+
+Need maybe define "Phase 3 next" at the end: "Phase 3 will implement core math, scheduler, and boot skeleton; Phase 4 physics; Phase 5 render; Phase 6 audio; Phase 7 content." But the user only asked Phase 2. A short "next" is fine.
+
+Let me now draft the response. It will be long. I need to keep it organized and not overly verbose. Use headings, tables, code blocks for interfaces and layouts. No full implementation code. The TS interfaces are allowed.
+
+Let me ensure the response doesn't accidentally include actual implementation code beyond interfaces/layouts. Shader pseudocode? The user says "only TypeScript interfaces, memory layouts, and pipeline diagrams." I can include equations and pass descriptions, not GLSL. Avoid shader code. Pipeline diagrams ASCII. Good.
+
+Let me write.
+
+Potential issue: The user says "continue thinking" — maybe they want a continuation of the previous partial answer, not a restart. Since I don't have a previous Phase 2 answer in the visible transcript, I'll deliver the full Phase 2 spec. That's the best.
+
+Let me be careful with "zero-header" terminology: They mean no COOP/COEP headers. I'll use "headerless" or "zero-header static hosting."
+
+Let me include a "contracts" section with TS interfaces. The ProjectSpec interface should be clean. Include comments with ranges. The user will inject their projects. Make it practical.
+
+Let me refine the content schema to include all necessary fields:
+- id, title, subtitle, summary, year, links, material, shape, stateMachine, telemetry, placementSeed, glyphBudget, tags?.
+- MaterialSpec: lambda, mu, yieldStress, hardening, viscosity, prestress, density.
+- InclusionShape: ellipse or superellipse.
+- StateMachineSpec: creep or hysteresis.
+- PortfolioManifest: schemaVersion, specimen matrix, projects.
+- ProjectTelemetry: phase, load, strain, plasticStrain, plasticWork, f0Local, hysteresisArea.
+- CompiledContent: typed arrays.
+- ContentCompiler: compile(manifest): CompiledContent.
+- ValidationIssue: path, message. Maybe not necessary.
+- ProjectPhase: union.
+
+Need define PortfolioManifest.specimen:
+export interface SpecimenSpec {
+  readonly matrix: MaterialSpec;
+  readonly placement: 'halton-relaxed';
+  readonly settlingSeconds: number;
+  readonly ambientGain: number;
+}
+Maybe matrix uses same MaterialSpec but density etc. Fine.
+
+Need define ProjectSpec.material and shape. The inclusion's Lamé parameters are material.lambda, material.mu; yield threshold material.yieldStress; state machine stateMachine. Good.
+
+Need define placementSeed as number; no position. The compiler uses it. Good.
+
+Need define glyphBudget for text layout. Good.
+
+Need define telemetry labels. Good.
+
+Need define links for accessibility; visible links are rendered as glyphs on the strand? In RESIDUAL, links can be etched into the inclusion and activated by applying a load path? Hmm. The user wants portfolio navigation; links might be external. We can render link glyphs and allow a "tap" when the inclusion is yielded? But no click buttons. The interaction is load; selecting a link could be a load path gesture. Maybe out of scope for Phase 2. We can include links in schema for the accessibility layer; the visual artifact may not expose them as buttons. The user can inject projects; links are for screen readers and maybe a "yield to open" action. We can define ProjectSpec.links as metadata; the visual interaction is the state machine, not navigation. Fine.
+
+Need define "case studies cannot be passive text blocks"—the project's summary is not a text block; it's rendered as SDF glyphs advected by the stress field, and the state machine is the proof. The schema includes summary for accessibility and for glyph layout. Good.
+
+Need define "telemetry" as glyphs etched at the inclusion; no UI. Good.
+
+Let me also define "inclusion local coordinate" and "material-space center": the shape is in material coordinates; the compiler rasterizes it into T_materialA/B and T_inclusionId. The visible center is c_i + u(c_i). Good.
+
+Need define "placement law" exact:
+1. For each project index i, u = halton(i+1, 2), v = halton(i+1, 3).
+2. Rotate by θ_i = 2π * frac(placementSeed * 0.6180339887498949).
+3. Map to [0.12*AR, 0.88*AR] × [0.12, 0.88].
+4. Relax 64 iterations: for each pair, if d < r_i + r_j + 0.04, push apart; clamp to bounds; no random.
+5. The final centers are material-space. This is deterministic and not hardcoded. Good.
+
+Need define "initial prestress" exact:
+- ε*_i = prestress_i isotropic.
+- For each edge, ε*_e = 0.5(ε*_a + ε*_b); l_e^0 = l_e^geom (1 + ε*_e).
+- The matrix has ε*=0.
+- This creates residual stress after warm-up. Good.
+
+Need define "boot warm-up" exact:
+- 32 substeps at dt=1/120 with P_indenter=0, VELOCITY_DAMPING=0.98, 8 XPBD iterations. The field settles. 
+- Then render. The settling body force is applied for 2.5s. Good.
+
+Need define "f0" exact:
+- Coarse modal estimator at boot and every 30 frames (2Hz) because stiffness changes with plasticity. Use 48×27 grid, 6 inverse power iterations, warm start. f0 = clamp((1/2π)√(x^T K x / x^T M x), 28, 72). Good.
+- The audio hum uses f0 with a one-pole smoothing. Good.
+
+Need define "audio snapshot" exact layout. Let's write a table:
+| Float offset | Field |
+| 0 | frameId |
+| 1 | timeSeconds |
+| 2 | f0 |
+| 3 | dt |
+| 4 | pointerX |
+| 5 | pointerY |
+| 6 | indenterLoad |
+| 7 | contactRadius |
+| 8 | pointerVx |
+| 9 | pointerVy |
+| 10 | strainEnergy |
+| 11 | residualEnergy |
+| 12 | totalYieldCount |
+| 13 | plasticWorkRate |
+| 14 | J2Max |
+| 15 | J2Mean |
+| 16..255 | 60 slabs × 4 metrics = 240 floats |
+Wait, 60 slabs × 4 = 240 floats. Header 16 floats. Total 256. Perfect! This is cleaner than texel-based. The reduction texture is 64×1 RGBA32F; its 256 floats map linearly: floats 0..255. We can define the first 16 floats as header (which correspond to texels 0..3) and the remaining 240 as 60 slabs. But the GPU reduction writes texels 0..59 as slabs and 60..63 as placeholders; the CPU would need to move data. Better define the layout so the GPU writes slabs in floats 16..255 and CPU writes header 0..15. But the GPU writes all 64 texels; it can write slabs to texels 4..63 (60 texels) and zeros to texels 0..3. Then CPU overwrites texels 0..3 with header. That's perfect:
+  - Floats 0..15 (texels 0..3): CPU header.
+  - Floats 16..255 (texels 4..63): 60 slabs × 4 metrics.
+- The reduction shader writes texels 4..63 for slabs 0..59; texels 0..3 zero. CPU overwrites 0..15. Great. Define this exact layout.
+- Header:
+  - 0 frameId, 1 time, 2 f0, 3 dt,
+  - 4 pointerX, 5 pointerY, 6 load, 7 radius,
+  - 8 vx, 9 vy, 10 strainEnergy, 11 residualEnergy,
+  - 12 totalYield, 13 plasticWorkRate, 14 J2Max, 15 J2Mean.
+- Slab k at float offset 16 + 4k: maxJ2, sumJ2, sumWp, yieldCount.
+This is clean. Update the audio reduction pass: output 64×1; texels 0..3 zero; texels 4..63 slab metrics. CPU overwrites first 16 floats. Good.
+
+Need define "audio worklet DSP" mapping:
+- f0 → sub-bass oscillator frequency, clamped 28-72 Hz.
+- J2Max → sub-bass gain / harmonic tension.
+- plasticWorkRate → grain spawn rate.
+- slab yieldCount → grain pan (left/right based on slab index).
+- pointer load/speed → contact filter cutoff / gain.
+- strainEnergy → master compressor? No compressor; use a soft clip. Define masterGain and a WaveShaperNode? That's a native node, allowed. Use a WaveShaperNode with a tanh curve for soft limiting. Good.
+- hysteresisArea → a slow filter sweep? The project runtime can send a per-project parameter. Maybe too much. The snapshot is global; the active project's telemetry can be included in the header (e.g., hysteresisArea, creepCompliance). We have reserved header floats; we can use 14/15 for J2Max/Mean. Maybe add a second snapshot? No. The global audio is enough. The project state machine's local telemetry is visual. Fine.
+- Audio graph:
+  - subOsc: OscillatorNode (sine) → subGain: GainNode → master.
+  - contactOsc: OscillatorNode (sawtooth) → contactFilter: BiquadFilterNode (bandpass, Q=8) → contactGain → master.
+  - grainNode: AudioWorkletNode → grainFilter: BiquadFilterNode (lowpass 8kHz) → grainGain → master.
+  - master: GainNode → limiter: WaveShaperNode (tanh) → destination.
+  - All gains start at 0; wake ramps.
+- The worklet outputs stereo grains; the native nodes are mono? Use StereoPannerNode for contact? That's a native node. Allowed. Add StereoPannerNode for contact. Good.
+- The worklet grain bus can output stereo directly (2 channels). Fine.
+
+Need define "no external libraries" in audio: use native nodes + worklet. Good.
+
+Need define "fallback tiers" exact:
+- Tier A: WebGL2 + EXT_color_buffer_float + OES_texture_float_linear optional (not needed) + AudioWorklet. Full 384×216.
+- Tier B: WebGL2 + EXT_color_buffer_float missing → CPU XPBD 128×72 + Canvas2D; 30fps; audio via CPU snapshot. This is a lot of implementation but a fallback. Maybe Tier B uses WebGL2 with RGBA16F state? Not accurate. CPU is safer.
+- Tier C: no WebGL2 → static Canvas2D specimen at 192×108, one-time CPU solve; semantic project list; no interaction. 
+- Tier D: no canvas at all → semantic HTML only. 
+Maybe too many. Define 3 tiers: A (full), B (CPU/Canvas2D), C (semantic). Good.
+- Audio fallback: silent if no AudioContext/AudioWorklet; visuals unchanged. degraded if readback stalls > 250ms: reduce readback to 30Hz, then 15Hz; if still stalls, hold last snapshot and stop readback (audio uses last params). No UI.
+- Input fallback: keyboard/touch; no visible instructions; a11y layer.
+- Reduced motion: static initial fringes, no settling, grain density 0.25, hum still on gesture.
+- Context loss: rebuild; reset to boot state; no UI.
+- Resize: update viewport; no layout reads in frame.
+- Static host: no headers.
+
+Need define "memory budget" exact table. Let's compute with the added textures:
+- T_stateA/B: 2,654,208
+- T_rest: 1,317,520
+- T_plasticA/B: 2,635,040
+- T_work: 1,317,520
+- T_materialA: 1,327,104
+- T_materialB: 331,776
+- T_inclusionId: 82,944
+- T_disp: 331,776
+- T_stress: 1,327,104
+- T_invariants: 331,776
+- T_aux: 331,776
+- T_audio: 1,024
+- T_sdf: 4,194,304
+- T_fringeLUT: 1,024
+- Glyph VBO: 262,144
+- Telemetry VBO: 49,152
+- PBO ring: 3,072
+- Audio ring: 3,072
+- UBO: 144
+Sum: let's recalc carefully:
+2,654,208
++1,317,520 = 3,971,728
++2,635,040 = 6,606,768
++1,317,520 = 7,924,288
++1,327,104 = 9,251,392
++331,776 = 9,583,168
++82,944 = 9,666,112
++331,776 = 9,997,888
++1,327,104 = 11,324,992
++331,776 = 11,656,768
++331,776 = 11,988,544
++1,024 = 11,989,568
++4,194,304 = 16,183,872
++1,024 = 16,184,896
++262,144 = 16,447,040
++49,152 = 16,496,192
++3,072 = 16,499,264
++3,072 = 16,502,336
++144 = 16,502,480 B ≈ 15.74 MiB.
+Framebuffer 2560×1440×4 = 14,745,600 B ≈ 14.06 MiB.
+Total ≈ 31.2 MB. Good.
+- CPU heap: content tables ~10KB, glyph metrics 10KB, project strings, audio worklet grain pool 3KB, etc. < 2MB. State "CPU heap < 4 MiB excluding strings."
+- Shader programs: ~8 programs, negligible.
+
+Need define "shader budget" in terms of passes and fill rate. We can state:
+- Physics: 9 passes/substep × 120 Hz = 1,080 passes/s; ~89M fragments/s.
+- Render: P5 + P6 + P7 at up to 120 Hz on 2560×1440; ~550M fragments/s with 1.2× overdraw. Target 8.3ms at 120Hz. 
+- Audio: 64-texel reduction at 60Hz; 90,720 samples per reduction; ~5.4M samples/s.
+- CPU: modal estimator 48×27×6 ≈ 39k ops at 2Hz; input/glyph layout < 0.3ms.
+Good.
+
+Need define "SDF atlas packing layout" exact:
+- T_sdf 2048×2048 R8.
+- 18×18 grid of 112×112 cells = 324 slots.
+- Cell: 8px padding, 96px em, 10px SDF spread. Glyph is rendered centered in the 96px box; distance encoded as above.
+- Slot 0: .notdef; slots 1..95: ASCII 32..126; slots 96..323: project/telemetry strings.
+- GlyphMetric 8 floats: u0, v0, u1, v1, advance, bearingX, bearingY, reserved.
+- UVs use (x + 0.5)/2048? Define half-texel inset to avoid bleeding: u0 = (cellX*112 + 8 + 0.5)/2048, etc. Actually the glyph box is 96px inside the cell; the SDF spread extends 10px beyond the glyph, so the sample region should include the full 96px? The padding is 8px, spread 10px, so the glyph may extend beyond the 96px box by? Standard: the glyph is rendered at 96px em within a 112px cell with 8px padding; the SDF spread is 10px, so the distance field extends 10px from the glyph edge, which may exceed the 8px padding. Use 12px padding instead. Let's set SDF_PAD=12, SDF_CELL=120, SDF_EM=96, SDF_SPREAD=10. Then 2048/120 = 17.06 → 17×17 = 289 slots. Enough. Or SDF_EM=88, PAD=12, cell=112, 18×18=324. Let's choose SDF_EM=88, PAD=12, SPREAD=10, CELL=112, GRID=18, slots=324. 88px em is still good. SDF spread 10, padding 12. Good. Define SDF_EM=88, SDF_PAD=12, SDF_SPREAD=10, SDF_CELL=112. The glyph box is 88px; padding 12; spread 10 fits within padding. Good. 18×18=324. 
+- Encode v = clamp(0.5 + d/(2*SPREAD), 0, 1) * 255; decode d = (v/255 - 0.5) * 2*SPREAD. 
+- Anti-aliasing width w = max(fwidth(d), 0.75) in pixels; alpha = smoothstep(-w, w, d). Good.
+
+Need define "text layout" no external library: a simple greedy line breaker for ASCII, with fixed advance from glyph metrics; no kerning. The text is then mapped to the stress field. For project summaries, maybe not all text is displayed; only title, subtitle, telemetry labels. The summary is in the a11y layer. Define MAX_GLYPHS=4096; each project has glyphBudget. Good.
+
+Need define "content compiler" validation:
+- lambda > 0, mu > 0, 0 < yieldStress, hardening >= 0, viscosity > 0, 0 <= prestress <= 0.04, rx,ry > 0, stateMachine valid. 
+- projects.length <= MAX_PROJECTS.
+- placementSeed finite.
+- If invalid, boot fails deterministically with a console error and Tier C fallback? No visible UI. Define console.error only. Good.
+
+Need define "domain content schema" with a sample? The user will inject projects. We can show an empty manifest example? The prompt says no full implementation; a schema is fine. Maybe include a small example object? That's data, not code. Could be helpful but not necessary. Keep the interfaces.
+
+Need define "module boundaries" with a table of exports/contracts. Provide a diagram:
+content/schema → content/compile → physics/lattice
+        │                │              │
+        └── app/boot ────┴── render/pipeline
+                           │
+input → physics/indenter → physics/xpbd → physics/stress → physics/reduction
+                                                             │
+                                                       audio/bridge → audio/worklet
+                                                             │
+                                                       audio/graph → destination
+Maybe more readable. Use ASCII boxes.
+
+Need define "data contracts" between modules:
+- CompiledContent (static).
+- FrameUniforms (per frame).
+- PhysicsTextures (GPU handles).
+- AudioSnapshot (256 floats).
+- RenderStats (telemetry, CPU).
+- InputState.
+Provide TS interfaces.
+
+Let me write the interfaces:
+
+export interface Vec2 { readonly x: number; readonly y: number; }
+
+export type ProjectId = string & { readonly __projectId: unique symbol };
+
+export type InclusionShape =
+  | { readonly kind: 'ellipse'; readonly rx: number; readonly ry: number; readonly angle: number }
+  | { readonly kind: 'superellipse'; readonly rx: number; readonly ry: number; readonly angle: number; readonly exponent: number };
+
+export interface MaterialSpec {
+  readonly lambda: number;
+  readonly mu: number;
+  readonly yieldStress: number;
+  readonly hardening: number;
+  readonly viscosity: number;
+  readonly prestress: number;
+  readonly density: number;
+}
+
+export interface CreepStateMachine {
+  readonly kind: 'creep';
+  readonly loadAmplitude: number;
+  readonly holdSeconds: number;
+  readonly creepCompliance: number;
+  readonly relaxationTime: number;
+  readonly recoveryTime: number;
+}
+
+export interface HysteresisStateMachine {
+  readonly kind: 'hysteresis';
+  readonly loadAmplitude: number;
+  readonly cycles: number;
+  readonly frequency: number;
+  readonly hardening: number;
+  readonly dissipation: number;
+}
+
+export type StateMachineSpec = CreepStateMachine | HysteresisStateMachine;
+
+export interface ProjectLink {
+  readonly label: string;
+  readonly href: string;
+}
+
+export interface ProjectSpec {
+  readonly id: ProjectId;
+  readonly title: string;
+  readonly subtitle: string;
+  readonly summary: string;
+  readonly year: number;
+  readonly links: readonly ProjectLink[];
+  readonly material: MaterialSpec;
+  readonly shape: InclusionShape;
+  readonly stateMachine: StateMachineSpec;
+  readonly telemetry: {
+    readonly primaryLabel: string;
+    readonly secondaryLabel: string;
+    readonly unit: string;
+  };
+  readonly placementSeed: number;
+  readonly glyphBudget: number;
+}
+
+export interface SpecimenSpec {
+  readonly matrix: MaterialSpec;
+  readonly placement: 'halton-relaxed';
+  readonly settlingSeconds: number;
+  readonly ambientGain: number;
+}
+
+export interface PortfolioManifest {
+  readonly schemaVersion: 1;
+  readonly specimen: SpecimenSpec;
+  readonly projects: readonly ProjectSpec[];
+}
+
+Runtime:
+export type ProjectPhase =
+  | 'dormant'
+  | 'loading'
+  | 'holding'
+  | 'yielding'
+  | 'recovering'
+  | 'hysteretic';
+
+export interface ProjectTelemetry {
+  readonly phase: ProjectPhase;
+  readonly load: number;
+  readonly strain: number;
+  readonly plasticStrain: number;
+  readonly plasticWork: number;
+  readonly f0Local: number;
+  readonly hysteresisArea: number;
+}
+
+Compiled:
+export interface CompiledContent {
+  readonly manifest: PortfolioManifest;
+  readonly projectCount: number;
+  readonly inclusionTable: Float32Array; // stride 16
+  readonly projectRuntime: Float32Array; // stride 32
+  readonly materialA: Float32Array; // NX*NY*4
+  readonly materialB: Float32Array; // NX*NY*2
+  readonly inclusionId: Uint8Array; // NX*NY
+  readonly restLengths: Float32Array; // CELLS*4
+  readonly glyphText: readonly string[];
+}
+
+Engine contracts:
+export interface IndenterInput {
+  readonly x: number;
+  readonly y: number;
+  readonly vx: number;
+  readonly vy: number;
+  readonly load: number;
+  readonly radius: number;
+  readonly active: boolean;
+}
+
+export interface PhysicsTextures {
+  readonly stateA: WebGLTexture;
+  readonly stateB: WebGLTexture;
+  readonly rest: WebGLTexture;
+  readonly plasticA: WebGLTexture;
+  readonly plasticB: WebGLTexture;
+  readonly work: WebGLTexture;
+  readonly materialA: WebGLTexture;
+  readonly materialB: WebGLTexture;
+  readonly inclusionId: WebGLTexture;
+  readonly disp: WebGLTexture;
+  readonly stress: WebGLTexture;
+  readonly invariants: WebGLTexture;
+  readonly aux: WebGLTexture;
+  readonly audio: WebGLTexture;
+}
+
+export interface PhysicsEngine {
+  readonly textures: PhysicsTextures;
+  step(dt: number, input: IndenterInput): void;
+  finalize(): void;
+  estimateFundamental(): number;
+}
+
+export interface RenderPipeline {
+  resize(width: number, height: number): void;
+  draw(frame: FrameUniforms): void;
+}
+
+export interface AudioBridge {
+  wake(): void;
+  tick(nowMs: number): void;
+  readonly status: 'suspended' | 'running' | 'silent' | 'degraded';
+}
+
+FrameUniforms:
+export interface FrameUniforms {
+  readonly viewProj: Float32Array; // 16
+  readonly pointer: Float32Array; // 4
+  readonly indenter: Float32Array; // 4
+  readonly time: Float32Array; // 4
+  readonly params: Float32Array; // 4
+  readonly viewport: Float32Array; // 4
+}
+Maybe too implementation-y but okay.
+
+Need define "audio snapshot layout" TS:
+export const AUDIO_SNAPSHOT_FLOATS = 256;
+export type AudioSnapshot = Float32Array; // length 256
+Table.
+
+Need define "memory layouts" in code blocks with offsets. Use tables.
+
+Need define "shader pass pipeline" table. Good.
+
+Need define "math constants" table. Good.
+
+Need define "boot sequence" numbered. Good.
+
+Need define "fallbacks" table. Good.
+
+Need define "allocation & determinism" bullet list. Good.
+
+Let me now write the final response. It will be long. I need to avoid saying "I" too much. Use precise language.
+
+One more consideration: The user says "Still no full implementation code—only TypeScript interfaces, memory layouts, and pipeline diagrams." So I should not include GLSL or JS function bodies. The interfaces are fine. The memory layout tables are fine. The pipeline diagram is fine. Equations are fine. I should avoid code blocks that look like implementation. The TS interfaces are explicitly requested. Good.
+
+Let me make the response coherent and not overly repetitive. I'll include a short intro stating this is Phase 2 for RESIDUAL only, no WEFT mechanics.
+
+Let me write.
+
+Potential issue: The user asked "continue thinking" not "present Phase 2". But the previous Phase 2 request is still pending. I'll present Phase 2. If they wanted more thinking, the spec is the result.
+
+Let me ensure the response covers "System Architecture, Data Contracts, and Fallbacks" explicitly in headings. Good.
+
+Let me draft the final text now.

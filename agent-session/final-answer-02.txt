@@ -1,0 +1,451 @@
+Phase 2 — RESIDUAL: System Architecture, Contracts & Fallbacks
+Locked: Architecture I only. No WEFT mechanics. No implementation bodies below — interfaces, layouts, pass graphs, constants, and failure modes.
+1. System architecture
+Module boundaries
+content/schema.ts ──► content/compile.ts ──► physics/lattice.ts
+        │                    │                      │
+        │                    ▼                      ▼
+        └──────────────► app/boot.ts ◄──── render/pipeline.ts
+                              │
+input.ts ──► physics/indenter ──► physics/xpbd ──► physics/stress
+                                                   │
+                                                   ▼
+                                          physics/reduction
+                                                   │
+                                                   ▼
+                                          audio/bridge.ts
+                                                   │
+                                                   ▼
+                                          audio/worklet.ts
+                                                   │
+                                          audio/graph.ts ──► destination
+Module	Owns	Exposes
+core/math	vec/mat/quat, clamp, smoothstep, hash	pure functions
+core/memory	preallocated arenas, alignment	typed-array views
+core/scheduler	fixed-step accumulator, single rAF	tick(now)
+core/sdf	glyph atlas + metrics	SdfAtlas
+content/schema	manifest types + validation	PortfolioManifest
+content/compile	manifest → material/rest/placement	CompiledContent
+physics/lattice	textures, ping-pong, edge packing	PhysicsTextures
+physics/xpbd	predict, solve, plasticity	step(dt, input)
+physics/stress	displacement, stress, invariants	finalize()
+physics/modal	coarse inverse-power f0	estimateFundamental()
+physics/reduction	60-slab audio reduction	T_audio
+render/passes	one program per pass	pass handles
+render/pipeline	pass order, UBOs, MRT	draw(frame)
+render/glyphs	instance buffer, line breaking	GlyphBuffer
+render/telemetry	Mohr circle, hysteresis trace	TelemetryBuffer
+audio/bridge	PBO ring, fences, MessagePort	wake(), tick()
+audio/graph	native oscillator/filter/gain nodes	AudioGraph
+audio/worklet	grain DSP	AudioWorkletProcessor
+app/boot	capability tier, boot sequence	App
+app/frame	orchestration	frame(now)
+app/input	pointer/keyboard indenter	IndenterInput
+app/fallback	Tier B/C	FallbackApp
+app/a11y	hidden semantic mirror	DOM text
+Dependency rule: content → core; physics → core + content; render → core + physics; audio → core; app → all. No cycles.
+2. Memory & shader budget
+XPBD lattice
+Constant	Value
+SIM_NX	384
+SIM_NY	216
+SIM_N	82,944 nodes
+SIM_CELLS	82,345 cells
+SIM_EDGES	329,380 constraints (4 per cell)
+Domain	x ∈ [0, 16/9], y ∈ [0, 1]
+lR	(16/9)/383 ≈ 0.004641
+lD	1/215 ≈ 0.004651
+lDR = lDL	√(lR² + lD²) ≈ 0.006571
+The grid is the material discretization, not the layout. Visible positions are x0 + u(x0); inclusion centers come from the placement law; glyph positions are advected by u.
+GPU texture budget
+Texture	Format	Dimensions	Bytes
+T_stateA/B	RGBA32F	384×216	1,327,104 ×2
+T_rest	RGBA32F	383×215	1,317,520
+T_plasticA/B	RGBA32F	383×215	1,317,520 ×2
+T_work	RGBA32F	383×215	1,317,520
+T_materialA	RGBA32F	384×216	1,327,104
+T_materialB	RG16F	384×216	331,776
+T_inclusionId	R8	384×216	82,944
+T_disp	RG16F	384×216	331,776
+T_stress	RGBA32F	384×216	1,327,104
+T_invariants	RG16F	384×216	331,776
+T_aux	RG16F	384×216	331,776
+T_audio	RGBA32F	64×1	1,024
+T_sdf	R8	2048×2048	4,194,304
+T_fringeLUT	RGBA8	256×1	1,024
+Glyph VBO	—	4096×16 floats	262,144
+Telemetry VBO	—	2048×6 floats	49,152
+PBO ring	—	3×1,024 B	3,072
+Audio ring	—	3×1,024 B	3,072
+UBO_Frame	std140	144 B	144
+GPU total: ≈ 16.5 MB. Default framebuffer: 2560×1440×4 = 14.7 MB. Total: ≈ 31 MB.
+Why RGBA32F vs RG16F
+- RGBA32F only where 32-bit precision is causally required: XPBD positions/previous positions, rest lengths, plastic strain/work, stress tensor, and the audio reduction.
+- RG16F where the value is a bounded visual/control quantity: displacement (ux, uy), fringe order (N), normalized J2, compression, inclusion index. Half-float is filterable in WebGL2; RGBA32F is sampled with texelFetch in the solver and manually bicubic-sampled for render.
+- RG16F ×2 (T_invariants, T_aux) instead of one RGBA16F keeps the invariant and auxiliary planes semantically separate and avoids wasting precision on the inclusion index.
+SDF atlas packing
+Constant	Value
+Atlas	2048×2048 R8
+Cell	112×112 px
+Em box	88×88 px
+Padding	12 px
+SDF spread	10 px
+Grid	18×18 = 324 slots
+Slot 0	.notdef
+Slots 1–95	ASCII 32–126
+Slots 96–323	project titles, telemetry, link labels
+Encoding: v = clamp(0.5 + d/(2·SPREAD), 0, 1)·255; decode d = (v/255 − 0.5)·2·SPREAD. Sampling uses smoothstep(-w, w, d) with w = max(fwidth(d), 0.75).
+GlyphMetric = 8 floats: u0, v0, u1, v1, advance, bearingX, bearingY, reserved. Metrics live in a preallocated Float32Array(324×8).
+3. Frame & shader pipeline
+Single deterministic loop
+rAF(now):
+  dt = clamp((now − last)/1000, 0, 1/30)
+  accumulator += dt
+  substeps = 0
+  while accumulator ≥ 1/120 and substeps < 4:
+      input.sample()
+      physics.step(1/120)
+      accumulator −= 1/120
+      substeps++
+  physics.finalize()        // stress + invariants
+  reduction.maybeRun(60Hz)  // T_audio
+  render.draw(frame)
+  audioBridge.tick(now)
+No Date.now() in physics. No Math.random(). No layout reads. All state is preallocated.
+Pass graph
+Pass	Rate	Inputs
+P1 Predict	120 Hz	T_state, T_materialA/B, UBO_Frame
+P2 Solve ×6	120 Hz	T_stateA/B, T_rest, T_plastic, T_materialA/B
+P2b Plasticity	120 Hz	T_state, T_rest, T_plastic, T_materialA/B
+P3a Stress	120 Hz	T_state, T_plastic, T_materialA/B
+P3b Invariants	120 Hz	T_stress, T_disp
+P4 Reduction	60 Hz	T_stress, T_work
+P5 Photoelastic	render	T_invariants, T_aux, T_disp, T_fringeLUT
+P6 Glyphs	render	T_sdf, T_disp, T_invariants, T_aux, glyph VBO
+P7 Telemetry	render	T_stress, telemetry VBO
+P2 gather formulation: each node gathers its 8 incident edges from the 4 surrounding cells, sums corrections, and writes its own new position. No atomics, no SSBOs, no transform-feedback race.
+P2b plasticity: per edge, strain εe = (|xa−xb| − l0)/l0; elastic εeᵉ = εe − εp; effective stress σe = Ee·εeᵉ; yield if |σe| > σy + H·εp; Perzyna increment Δεp = η·dt·max(0, |σe| − σy − H·εp)/(Ee + H); update εp, Wp += (σy + H·εp)|Δεp|.
+P3a stress: central differences on T_state; ε = sym(∇u); σ = λ tr(ε)I + 2μ ε, with plastic strain subtracted; principal σ1,2, angle θ, J2 = (σ1² − σ1σ2 + σ2²)/3.
+P3b invariants: N = (σ1 − σ2)/fσ; J2_norm = J2/J2_ref; compression = max(0, −div u); inclusionId from material.
+P4 reduction: 64×1. Texels 4–63 are 60 vertical spatial slabs; each computes (maxJ2, sumJ2, sumWp, yieldCount) over its strip. Texels 0–3 are zeroed by GPU, then overwritten by CPU with header data.
+P5 photoelastic: bicubic-sample T_invariants; fringe = T_fringeLUT(frac(N/8)); dark-field base vec3(0.02, 0.025, 0.03); modulate by smoothstep(0, 6, N) and (1 − 0.5·J2_norm); inclusion tint from T_aux; deterministic screen-space grain from a hash, not Perlin.
+P6 glyphs: instanced quads; vertex shader samples T_disp at the anchor and its 4 neighbors to build F = I + ∇u; glyph quad is transformed by F; fragment samples T_sdf, gates alpha by legibility = smoothstep(0, 0.35, compression) · (1 − smoothstep(0.5, 1, J2_norm)). Text is a material phase, not an overlay.
+P7 telemetry: preallocated LINES buffer. Mohr’s circle at the active inclusion’s current position; yield surface; 256-point hysteresis/creep trace. Numeric labels are P6 glyphs with flags & 1.
+Fill-rate budget
+- Physics: 9 passes/substep × 120 Hz = 1,080 passes/s; ≈ 89 M fragments/s.
+- Render: 2560×1440, P5 + P6 + P7 at ≤120 Hz; ≈ 550 M fragments/s with 1.2× overdraw.
+- Reduction: 60 fragments × ~1,382 samples × 60 Hz ≈ 5 M samples/s.
+- CPU: modal estimator 48×27×6 at 2 Hz; glyph layout < 0.3 ms.
+4. Zero-header audio transport
+No SharedArrayBuffer, no COOP/COEP, no service worker, no custom headers. Static host only.
+Buffer ring
+Three slots. Each slot owns:
+PBO[3]          // gl.PIXEL_PACK_BUFFER, 1,024 B
+Fence[3]        // gl.fenceSync
+CPU[3]          // Float32Array(256), preallocated
+State[3]        // FREE | GPU_PENDING | CPU_READY | IN_AUDIO
+State machine:
+FREE ──readPixels+fenceSync──► GPU_PENDING
+GPU_PENDING ──clientWaitSync──► CPU_READY
+CPU_READY ──postMessage(transfer)──► IN_AUDIO
+IN_AUDIO ──worklet returns buffer──► FREE
+Tick at 60 Hz
+1. If a FREE slot exists, bind its PBO and readPixels from T_audio (64×1 RGBA FLOAT) into it; fenceSync; mark GPU_PENDING.
+2. Poll every GPU_PENDING with clientWaitSync(fence, 0, 0). If ALREADY_SIGNALED or CONDITION_SATISFIED, getBufferSubData into CPU[slot]; delete fence; mark CPU_READY.
+3. Write CPU header into floats 0..15 (f0, pointer, load, energies, etc.).
+4. If a CPU_READY slot exists and the worklet has returned a buffer, transfer:
+port.postMessage(cpu, [cpu.buffer]); mark IN_AUDIO.
+5. On port.onmessage from the worklet (returned buffer), mark FREE.
+If no FREE slot: skip the readback. Never allocate, never block. Latency is 1–2 frames.
+Audio snapshot layout
+T_audio is 64 RGBA32F texels = 256 floats.
+Float offset	Field
+0	frameId
+1	timeSeconds
+2	f0
+3	dt
+4	pointerX
+5	pointerY
+6	indenterLoad
+7	contactRadius
+8	pointerVx
+9	pointerVy
+10	strainEnergy
+11	residualEnergy
+12	totalYieldCount
+13	plasticWorkRate
+14	J2Max
+15	J2Mean
+16 + 4k	slab k: maxJ2, sumJ2, sumWp, yieldCount
+Slabs 0–59 span left→right; audio maps low slabs left, high slabs right. The GPU writes slabs into texels 4–63; the CPU overwrites floats 0–15.
+Audio graph
+subOsc (sine) ──► subGain ─────────────────────────────┐
+contactOsc (saw) ──► bandpass(Q=8) ──► panner ──► gain ─┤
+grainNode (AudioWorklet) ──► lowpass(8k) ──► gain ──────┤
+                                                        ▼
+                                              masterGain ──► tanh shaper ──► destination
+- f0 drives subOsc.frequency, clamped 28–72 Hz.
+- J2Max drives sub-bass gain and bandpass center.
+- plasticWorkRate drives grain spawn rate.
+- Slab yieldCount drives grain pan.
+- Pointer load/speed drives contact filter cutoff and gain.
+- Worklet grain pool: 64 grains × 12 floats (phase, phaseInc, env, envDecay, amp, pan, svf1, svf2, freq, q, active, age). Sample-rate SVF, exponential envelope, equal-power pan. No allocation in process.
+- All gains start at 0; wake() ramps the hum to 0.06 over 1.2 s.
+Allocation note: literal zero allocation is impossible with transferable MessagePort because the structured-clone envelope creates one typed-array view per message. The design bounds this to one ephemeral wrapper per swap, with three live slots, zero large allocations, zero retained garbage, and no allocations in physics, render, or DSP loops.
+5. Boot state & invitation
+t = 0: pre-stressed equilibrium
+Each inclusion has an isotropic eigenstrain ε*_i = prestress_i · I. For each edge:
+ε*_e = 0.5(ε*_a + ε*_b)
+l_e^0 = l_e^geom · (1 + ε*_e)
+The matrix has ε* = 0. The misfit puts the inclusions into compression/tension against the matrix.
+Boot sequence:
+1. Compile content.
+2. Generate SDF atlas + glyph metrics.
+3. Build T_materialA/B, T_inclusionId, T_rest.
+4. Seed inclusion centers with a deterministic Halton(2,3) + golden-angle rotation, then 64 pairwise-repulsion iterations. No hardcoded positions.
+5. Run BOOT_WARMUP_SUBSTEPS = 32 at 120 Hz with no indenter, damping 0.98, 8 XPBD iterations.
+6. Compute f0 from the pre-stressed tangent stiffness via a coarse 48×27 inverse-power estimate.
+7. Render. Visible photoelastic fringes are present immediately.
+Settling invitation
+For t ∈ [0, 2.5] s, apply a uniform body force:
+P_settle(t) = 0.03 · exp(−t/0.9) · cos(2π · 0.7 · t)
+The fringes visibly breathe and settle. No text, no icon, no custom cursor. The native cursor remains for accessibility; the deformation is the positional feedback.
+First interaction
+pointerdown, keydown, or touchstart calls wake() once:
+- Resume AudioContext.
+- Ramp sub-bass hum to 0.06 over 1.2 s at f0.
+- Apply P_impulse = 0.02 at the pointer; emit one grain.
+- Subsequent pointer moves drive the indenter continuously.
+If the first event is pointermove, visuals respond but audio stays suspended until a gesture that satisfies autoplay policy. wake() is idempotent.
+prefers-reduced-motion: disable settling oscillation; keep the initial fringes static; reduce grain density to 0.25; hum still starts on gesture.
+6. Domain content schema
+export type ProjectId = string & { readonly __projectId: unique symbol };
+
+export type InclusionShape =
+  | {
+      readonly kind: 'ellipse';
+      readonly rx: number;      // material units, > 0
+      readonly ry: number;      // material units, > 0
+      readonly angle: number;   // radians
+    }
+  | {
+      readonly kind: 'superellipse';
+      readonly rx: number;
+      readonly ry: number;
+      readonly angle: number;
+      readonly exponent: number; // [2, 8]
+    };
+
+export interface MaterialSpec {
+  readonly lambda: number;      // normalized Lamé λ, [0.2, 8]
+  readonly mu: number;          // normalized Lamé μ, [0.2, 8]
+  readonly yieldStress: number; // von Mises σy, [0.002, 0.05]
+  readonly hardening: number;   // linear hardening H, [0, 0.5]
+  readonly viscosity: number;   // Perzyna fluidity η, [0.1, 10] s⁻¹
+  readonly prestress: number;   // eigenstrain misfit, [0, 0.04]
+  readonly density: number;     // normalized, [0.5, 2]
+}
+
+export interface CreepStateMachine {
+  readonly kind: 'creep';
+  readonly loadAmplitude: number;   // [0.01, 0.1]
+  readonly holdSeconds: number;     // [0.5, 8]
+  readonly creepCompliance: number; // [0.001, 0.05]
+  readonly relaxationTime: number;  // seconds, [0.2, 10]
+  readonly recoveryTime: number;    // seconds, [0.2, 20]
+}
+
+export interface HysteresisStateMachine {
+  readonly kind: 'hysteresis';
+  readonly loadAmplitude: number; // [0.01, 0.1]
+  readonly cycles: number;        // [1, 32]
+  readonly frequency: number;     // Hz, [0.05, 1]
+  readonly hardening: number;     // [0, 0.5]
+  readonly dissipation: number;   // [0, 1]
+}
+
+export type StateMachineSpec = CreepStateMachine | HysteresisStateMachine;
+
+export interface ProjectLink {
+  readonly label: string;
+  readonly href: string;
+}
+
+export interface ProjectSpec {
+  readonly id: ProjectId;
+  readonly title: string;
+  readonly subtitle: string;
+  readonly summary: string;       // a11y + glyph source, not a text block
+  readonly year: number;
+  readonly links: readonly ProjectLink[];
+  readonly material: MaterialSpec;
+  readonly shape: InclusionShape;
+  readonly stateMachine: StateMachineSpec;
+  readonly telemetry: {
+    readonly primaryLabel: string;
+    readonly secondaryLabel: string;
+    readonly unit: string;
+  };
+  readonly placementSeed: number; // seed, never a position
+  readonly glyphBudget: number;   // max glyphs for this project
+}
+
+export interface SpecimenSpec {
+  readonly matrix: MaterialSpec;
+  readonly placement: 'halton-relaxed';
+  readonly settlingSeconds: number;
+  readonly ambientGain: number;
+}
+
+export interface PortfolioManifest {
+  readonly schemaVersion: 1;
+  readonly specimen: SpecimenSpec;
+  readonly projects: readonly ProjectSpec[];
+}
+Runtime telemetry contract
+export type ProjectPhase =
+  | 'dormant'
+  | 'loading'
+  | 'holding'
+  | 'yielding'
+  | 'recovering'
+  | 'hysteretic';
+
+export interface ProjectTelemetry {
+  readonly phase: ProjectPhase;
+  readonly load: number;
+  readonly strain: number;
+  readonly plasticStrain: number;
+  readonly plasticWork: number;
+  readonly f0Local: number;
+  readonly hysteresisArea: number;
+}
+Compiled contract
+export interface CompiledContent {
+  readonly manifest: PortfolioManifest;
+  readonly projectCount: number;
+  readonly inclusionTable: Float32Array; // stride 16
+  readonly projectRuntime: Float32Array; // stride 32
+  readonly materialA: Float32Array;      // NX*NY*4: λ, μ, σy, H
+  readonly materialB: Float32Array;      // NX*NY*2: η, εpre
+  readonly inclusionId: Uint8Array;      // NX*NY
+  readonly restLengths: Float32Array;    // CELLS*4
+  readonly glyphText: readonly string[];
+}
+
+export interface ContentCompiler {
+  compile(manifest: PortfolioManifest): CompiledContent;
+}
+Typed-array layouts
+InclusionTable — Float32Array(MAX_INCLUSIONS × 16), stride 16:
+Offset	Field
+0	cx material-space
+1	cy
+2	rx
+3	ry
+4	angle
+5	lambda
+6	mu
+7	yieldStress
+8	hardening
+9	viscosity
+10	prestress
+11	projectIndex
+12	flags
+13	seed
+14–15	reserved
+ProjectRuntime — Float32Array(MAX_PROJECTS × 32), stride 32:
+Offset	Field
+0	load
+1	loadRate
+2	strain
+3	strainRate
+4	stress
+5	plasticStrain
+6	plasticWork
+7	creepCompliance
+8	relaxation
+9	hysteresisArea
+10	phase
+11	lastEventTime
+12	f0Local
+13	telemetryA
+14	telemetryB
+15	active
+16–31	reserved
+GlyphInstance — Float32Array(MAX_GLYPHS × 16), stride 16:
+Offset	Field
+0–3	m00, m01, m10, m11
+4–5	tx, ty
+6–9	u0, v0, u1, v1
+10–13	r, g, b, a
+14	legibility
+15	flags
+TelemetryVertex — Float32Array(MAX_TELEMETRY_VERTS × 6): x, y, r, g, b, a.
+GrainState — Float32Array(MAX_GRAINS × 12): phase, phaseInc, env, envDecay, amp, pan, svf1, svf2, freq, q, active, age.
+Placement law
+For project index i:
+1. u = halton(i+1, 2), v = halton(i+1, 3).
+2. Rotate by θ = 2π · frac(placementSeed · 0.6180339887498949).
+3. Map to [0.12·AR, 0.88·AR] × [0.12, 0.88].
+4. Run 64 pairwise-repulsion iterations with minimum gap 0.04.
+5. Clamp to bounds.
+The result is a material-space center. The visible center is c_i + u(c_i). No hardcoded top/left.
+7. Mathematical constants
+Constant	Value
+SIM_DT	1/120 s
+XPBD_ITERS	6
+MAX_SUBSTEPS	4
+VELOCITY_DAMPING	0.996 per substep
+WARMUP_SUBSTEPS	32
+MATRIX_LAMBDA / MATRIX_MU	1.0 / 1.0
+MATRIX_DENSITY	1.0
+FRINGE_SCALE fσ	0.02
+FRINGE_MAX_ORDER	8
+FRINGE_LUT_SIZE	256
+INDENTER_RADIUS	0.035
+INDENTER_MAX_LOAD	0.08
+INDENTER_LOAD_RATE	0.4 s⁻¹
+SETTLE_P0	0.03
+SETTLE_TAU	0.9 s
+SETTLE_FREQ	0.7 Hz
+SETTLE_DURATION	2.5 s
+AUDIO_F0_MIN/MAX	28 / 72 Hz
+AUDIO_HUM_GAIN	0.06
+AUDIO_MASTER_GAIN	0.7
+AUDIO_MAX_GRAINS	64
+AUDIO_SNAPSHOT_HZ	60
+AUDIO_SAMPLE_RATE	48,000 Hz
+AUDIO_QUANTUM	128
+SDF_ATLAS	2048×2048 R8
+SDF_EM / SDF_PAD / SDF_SPREAD	88 / 12 / 10 px
+MAX_PROJECTS / MAX_INCLUSIONS	24 / 24
+MAX_GLYPHS	4096
+MAX_TELEMETRY_VERTS	2048
+RENDER_MAX_W/H	2560 / 1440
+DPR_CAP	2
+PBO_RING / AUDIO_RING	3 / 3
+PRNG	xorshift128+, seed 0x9E3779B9
+8. Fallbacks
+Failure	Fallback
+No WebGL2	Tier C: static Canvas2D specimen at 192×108, one CPU solve, semantic project list
+No EXT_color_buffer_float	Tier B: CPU XPBD at 128×72, Canvas2D fringes, 30 fps, audio via CPU snapshot
+No AudioContext / AudioWorklet	Silent mode; visuals unchanged; wake() no-op
+Autoplay blocked	Hum starts on first qualifying gesture; visuals already alive
+PBO/fence stall	Reduce readback to 30 Hz, then 15 Hz; hold last snapshot; never block rAF
+postMessage transfer throws	Copy into a preallocated buffer; log once; continue
+Pointer unavailable	Keyboard indenter: arrows move, space loads; a11y layer documents
+Reduced motion	Static fringes; no settling; 0.25 grain density; hum still on gesture
+WebGL context loss	Rebuild GPU resources from CompiledContent; re-run warm-up; reset audio bridge
+Resize	Recompute render target + cached rect; simulation grid fixed
+Invalid manifest	Reject at boot with deterministic console.error; Tier C
+Static hosting: ES modules + same-origin worklet file. No SAB, no COOP/COEP, no service worker, no custom headers.
+9. Allocation & determinism audit
+- Physics: no new, no array literals, no closures in step/finalize; all state in textures and preallocated typed arrays.
+- Render: glyph/telemetry data written into preallocated Float32Array; bufferSubData(target, 0, data, srcOffset, length) avoids subarray views.
+- Audio: worklet process uses the grain pool; message handler only swaps references; no DSP in the handler.
+- MessagePort: three-slot ring; one structured-clone envelope per swap; zero large allocations; live heap constant.
+- Determinism: fixed 1/120 step, fixed iteration order, xorshift128+, no Math.random, no wall-clock in physics; rAF only schedules.
+- No layout reads in frame; viewport cached on resize; no getBoundingClientRect per frame.
+- No DOM text overlays; the only DOM is <canvas> plus a visually hidden semantic mirror.
+Phase 2 is complete. Phase 3 can now implement core/math, core/memory, core/scheduler, and the boot skeleton without changing these contracts.

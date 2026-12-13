@@ -11,3 +11,5 @@ dist/
 
 # Ignore session transcripts
 agent-session/
+.vercel
+.env*

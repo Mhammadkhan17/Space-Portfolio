@@ -197,6 +197,11 @@ void main() {
   galaxy = galaxy / (1.0 + galaxy * 0.55);
   color += galaxy * galaxyFade;
 
+  float transition = smoothstep(0.5, 0.75, introEase) * (1.0 - smoothstep(0.75, 0.95, introEase));
+  float flashDist = length(p);
+  float flash = exp(-flashDist * flashDist * 25.0) * transition * 0.9;
+  color += vec3(1.0) * flash;
+
   int count = clamp(int(uFrame.scene.z + 0.5), 0, 8);
   ivec2 size = ivec2(uFrame.grid.xy);
   vec2 pix = gl_FragCoord.xy / res.y;

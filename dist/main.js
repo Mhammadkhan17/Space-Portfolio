@@ -1787,16 +1787,11 @@ void main() {
   float disk = exp(-radial * 3.2);
   float arms = disk * smoothstep(0.15, 0.9, radial) * (0.2 + 0.8 * armPresence);
   float galaxyDust = disk * (1.0 - smoothstep(0.1, 0.95, armPresence)) * 0.85;
-  vec3 galaxy = mix(vec3(0.08, 0.12, 0.22), vec3(0.3, 0.45, 0.9), 0.4) * disk;
-  galaxy += mix(vec3(0.4, 0.6, 1.0), vec3(0.9, 0.4, 0.8), armPresence) * arms;
-  galaxy += galaxyDust * vec3(0.45, 0.16, 0.2) * zoomAtten;
-  galaxy += vec3(0.96, 0.96, 1.0) * core * 1.4 * zoomAtten;
-  galaxy += vec3(1.0, 0.72, 0.45) * bulge * 0.55 * zoomAtten;
-  vec2 companionP = gz - vec2(0.32, -0.21);
-  float companion = exp(-dot(companionP, companionP) * 95.0);
-  float companionCore = exp(-dot(companionP, companionP) * 700.0);
-  galaxy += vec3(0.54, 0.63, 0.92) * companion * 0.35 * zoomAtten;
-  galaxy += vec3(0.9, 0.9, 1.0) * companionCore * 0.25 * zoomAtten;
+  vec3 galaxy = mix(vec3(0.05, 0.03, 0.02), vec3(0.55, 0.28, 0.1), 0.5) * disk;
+  galaxy += mix(vec3(0.9, 0.5, 0.2), vec3(0.2, 0.45, 0.9), armPresence) * arms;
+  galaxy += galaxyDust * vec3(0.4, 0.1, 0.1) * zoomAtten;
+  galaxy += vec3(1.0, 0.85, 0.55) * core * 1.6 * zoomAtten;
+  galaxy += vec3(1.0, 0.65, 0.3) * bulge * 0.7 * zoomAtten;
   vec2 sparkCell = floor(gz * 42.0);
   vec2 sparkLocal = fract(gz * 42.0) - 0.5;
   float sparkHash = hash21(sparkCell + 19.7);
@@ -2641,10 +2636,6 @@ function installPortfolioUi(options) {
       cameraState = camera;
       viewportState = viewport;
       updateMarkers(runtime, viewport, time, camera);
-      const galaxyImage = document.getElementById("galaxy-image");
-      if (galaxyImage !== null) {
-        galaxyImage.style.display = introProgressForStation(camera.station) < 0.72 ? "block" : "none";
-      }
       const totalStations = Math.max(1, manifest.projects.length);
       const progress = clamp(camera.station / totalStations, 0, 1);
       scrollProgress.style.width = `${progress * 100}%`;

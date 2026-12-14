@@ -223,7 +223,7 @@ The galaxy palette is an optical instrument: near-black ground, silver text, sla
 - **Reading Display** (400, clamp(42px, 7vw, 88px), 0.94, -0.035em): Page titles on `/work`, `/about`, and `/contact`.
 - **Reading Lede** (300, clamp(19px, 2vw, 25px), 1.45): The one-paragraph argument under a page title.
 - **Reading Body** (300, clamp(18px, 1.7vw, 21px), 1.65): Case-study prose, capped near 68ch.
-- **Reading Meta** (400, 9px, 0.12em uppercase mono): Provenance chips, industry, duration, breadcrumbs, and section labels.
+- **Reading Meta** (400, 9px, 0.12em uppercase mono): Provenance chips, industry, scope, breadcrumbs, and section labels.
 
 ### Named Rules
 **The Two-Voice Rule.** Newsreader names the work; Archivo explains it; monospace measures it. Do not set body paragraphs in the serif or data in the sans.
@@ -318,7 +318,7 @@ The form language is a technical drawing set: square corners, one-pixel borders,
 - **Do** use paper for the active state and silver for secondary emphasis; let slate carry the contours.
 - **Do** move long-form reading onto chalk paper with tar ink; keep the galaxy for entry and inspection.
 - **Do** keep corners square and borders at 1px. The system's precision comes from the hairline.
-- **Do** label provenance explicitly: personal, team, or client. Label confidential work as confidential.
+- **Do** label provenance explicitly. All current projects are personal, open-source builds; do not imply client or team work.
 - **Do** handle missing links and preserve the HTML fallback and screen-reader project list when WebGL fails.
 - **Do** honor reduced motion by removing decorative transitions while keeping the field usable.
 

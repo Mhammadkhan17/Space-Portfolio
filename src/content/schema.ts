@@ -66,7 +66,7 @@ export interface ProjectTelemetry {
 }
 
 export type ProvenanceKind = "personal" | "team" | "client";
-export type ProjectStatus = "live" | "shipped" | "in-progress";
+export type ProjectStatus = "live" | "shipped" | "complete" | "in-progress";
 
 export interface ProjectCaseStudy {
   readonly problem: string;
@@ -88,7 +88,7 @@ export interface ProjectSpec {
   readonly provenance: string;
   readonly provenanceKind: ProvenanceKind;
   readonly status: ProjectStatus;
-  readonly duration: string;
+  readonly scope: string;
   readonly industry: string;
   readonly details: readonly string[];
   readonly year: number;
@@ -426,9 +426,10 @@ function validateProject(value: unknown, path: string): ProjectSpec {
     status: expectEnum(record.status, `${path}.status`, [
       "live",
       "shipped",
+      "complete",
       "in-progress",
     ] as const),
-    duration: expectString(record.duration, `${path}.duration`, 1, 60),
+    scope: expectString(record.scope, `${path}.scope`, 1, 60),
     industry: expectString(record.industry, `${path}.industry`, 1, 80),
     details: expectArray(record.details, `${path}.details`, 1, 4).map(
       (detail, index) =>

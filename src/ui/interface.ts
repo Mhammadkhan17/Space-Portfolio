@@ -229,16 +229,25 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
   grid.setAttribute("aria-hidden", "true");
 
   const shell = el("div", "ui-shell");
-  const masthead = el("header", "masthead");
-  const brand = el("div", "masthead__brand");
-  const mark = el("p", "masthead__mark", `${profile.brand} / ${profile.lab}`);
-  const brandLine = el(
-    "p",
-    "masthead__line",
-    `${profile.name} — ${profile.role}. An interactive front door to seven shipped builds.`,
+  const header = el("header", "universe-nav");
+  const brand = anchor("#/", "", "universe-nav__brand");
+  brand.append(el("span", "universe-nav__mark", `${profile.brand} / ${profile.lab}`));
+  const nav = el("nav", "universe-nav__links");
+  nav.setAttribute("aria-label", "Portfolio");
+  for (const entry of [
+    { href: "#/work", label: "Work" },
+    { href: "#/about", label: "About" },
+    { href: "#/contact", label: "Contact" },
+  ] as const) {
+    nav.append(anchor(entry.href, entry.label));
+  }
+  nav.append(anchor(profile.livePortfolio, "Full portfolio", "universe-nav__external", true));
+  const cta = anchor(
+    `mailto:${profile.email}?subject=${encodeURIComponent("A project I need shipped")}`,
+    "Start a conversation",
+    "universe-nav__cta",
   );
-  brand.append(mark, brandLine);
-  masthead.append(brand);
+  header.append(brand, nav, cta);
 
   const stage = el("div", "stage");
   const markerLayer = el("div", "markers");
@@ -313,7 +322,7 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
   const bodyTooltip = el("div", "body-tooltip");
 
   stage.append(markerLayer, index, detail, scrollHint, bodyTooltip);
-  shell.append(masthead, stage);
+  shell.append(header, stage);
   root.replaceChildren(grid, shell);
 
   const markers: MarkerBinding[] = [];
@@ -421,7 +430,7 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
             : "Personal",
       ),
     );
-    role.textContent = `${project.role} · ${project.year} · ${project.industry} · ${project.duration} · ${project.provenance}`;
+    role.textContent = `${project.role} · ${project.year} · ${project.industry} · ${project.scope} · ${project.provenance}`;
     summary.textContent = project.summary;
     outcomeText.textContent = project.outcome;
     stack.replaceChildren(

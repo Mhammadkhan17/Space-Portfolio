@@ -9,7 +9,7 @@ The live written portfolio is [de-ai-dev-portfolio.vercel.app](https://de-ai-dev
 - **Galaxy home** — a WebGL2 photoelastic field with one navigable world per project.
 - **Reading layer** — `#/work`, `#/work/:id`, `#/about`, and `#/contact` pages rendered as accessible HTML.
 - **Seven projects** — MoRent, Policy Q&A, Cloud Kitchen ERP, TodoFlow, Computer-Lot, Physical AI & Humanoid Robotics, and Resume Builder.
-- **Provenance, not decoration** — personal, team, and client work are labeled. Client systems stay confidential.
+- **Provenance, not decoration** — every project is labeled as a personal, open-source build. No project copy implies client or team work.
 - **Fallback** — if WebGL2 fails, the written project list and contact links still render.
 - **No runtime dependencies** — TypeScript and hand-written GLSL only.
 
@@ -53,9 +53,9 @@ The galaxy pauses while a reading route is active and resumes when the visitor r
 `src/content/projects.ts` is the source of truth. Every record includes:
 
 - title, subtitle, role, summary, outcome, stack, year
-- `provenanceKind`: `personal`, `team`, or `client`
-- `status`: `live`, `shipped`, or `in-progress`
-- industry, duration, links
+- `provenanceKind`: `personal`, `team`, or `client` (all current projects are `personal`)
+- `status`: `live`, `shipped`, `complete`, or `in-progress` (all current projects are `complete`)
+- industry, scope, links
 - a structured case study: problem, approach, result, context, trade-offs, reflection
 - material, shape, state-machine, telemetry, and placement data for the galaxy
 

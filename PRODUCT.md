@@ -28,7 +28,7 @@ Visitors use a pointer, trackpad, touch screen, or keyboard. The page must hold 
 - Strict TypeScript; `bun run check` must pass typecheck and tests.
 - Two brands: DEAIDEV is the professional identity; Lab is the interactive galaxy.
 - The reading layer uses hash routes and plain HTML so it works without WebGL.
-- Seven projects, with explicit provenance: personal, team, or client. Two client systems are confidential and named only as such.
+- Seven projects, all personal open-source builds, each explicitly labeled and complete.
 - No CMS, database, auth, analytics, or server-side contact form. Contact opens a pre-filled email draft.
 - Links open only `http:`, `https:`, or `mailto:` targets.
 - The galaxy pauses while a reading route is active.
@@ -44,8 +44,8 @@ Visitors use a pointer, trackpad, touch screen, or keyboard. The page must hold 
 ## Evidence on Hand
 
 - Seven project records with real titles, roles, summaries, stacks, outcomes, links, and case-study copy.
-- Provenance is explicit: personal builds, one team build (MoRent with CODEMIGOS-6), and two confidential client systems (Computer-Lot, Cloud Kitchen ERP).
-- Policy Q&A and Resume Builder are newly written case studies added for this experience layer.
+- Provenance is explicit: all seven records are personal, open-source builds. None are client or team work.
+- Each case study is complete and README-backed; status is `complete` for all seven projects.
 - Contact details: `mhammadkhan740@gmail.com`, GitHub `Mhammadkhan17`, LinkedIn `hammad-khan-32b7972b7`.
 - The live written portfolio remains the canonical long-form source at `https://de-ai-dev-portfolio.vercel.app/`.
 
@@ -53,9 +53,9 @@ Visitors use a pointer, trackpad, touch screen, or keyboard. The page must hold 
 
 1. The material is the interface. The galaxy should make the work more legible, not compete with it.
 2. Reading is a first-class task. Every project must be reachable and readable without WebGL, motion, or hidden gestures.
-3. Provenance is part of the design. Say what is personal, team, or client work; never imply a client relationship that cannot be named.
+3. Provenance is part of the design. All current work is personal and open source; never imply a client or team relationship that did not happen.
 4. Craft is shown, not claimed. Prefer real interaction, real type, and real states over badges and self-praise.
-5. Leave the system honest. Label personal, team, and confidential client work; handle missing links; keep accessibility in the build.
+5. Leave the system honest. Label provenance, avoid invented metrics and client claims, handle missing links, and keep accessibility in the build.
 
 ## Accessibility & Inclusion
 

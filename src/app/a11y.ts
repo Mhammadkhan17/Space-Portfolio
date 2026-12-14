@@ -55,7 +55,7 @@ export function installA11y(
     heading.textContent = project.title;
 
     const meta = document.createElement("p");
-    meta.textContent = `${project.role} - ${project.year} - ${project.provenance} - ${project.status} - ${project.industry} - ${project.duration} - ${project.subtitle}`;
+    meta.textContent = `${project.role} - ${project.year} - ${project.provenance} - ${project.status} - ${project.industry} - ${project.scope} - ${project.subtitle}`;
 
     const summary = document.createElement("p");
     summary.textContent = project.summary;

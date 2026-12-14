@@ -5,6 +5,7 @@ import { resolveOpenableHref } from "./links";
 const STATUS_LABEL: Record<ProjectStatus, string> = {
   live: "Live",
   shipped: "Shipped",
+  complete: "Complete",
   "in-progress": "In progress",
 };
 
@@ -82,7 +83,7 @@ export function renderStaticPortfolio(
 
     const meta = document.createElement("p");
     meta.className = "fallback__meta";
-    meta.textContent = `${project.role} · ${project.year} · ${STATUS_LABEL[project.status]} · ${project.provenance} · ${project.industry} · ${project.duration} · ${project.subtitle}`;
+    meta.textContent = `${project.role} · ${project.year} · ${STATUS_LABEL[project.status]} · ${project.provenance} · ${project.industry} · ${project.scope} · ${project.subtitle}`;
 
     const summary = document.createElement("p");
     summary.className = "fallback__summary";

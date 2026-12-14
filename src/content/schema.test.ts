@@ -3,7 +3,7 @@ import { portfolioManifest } from "./projects";
 import { ManifestError, validateManifest } from "./schema";
 
 describe("portfolio manifest", () => {
-  test("validates the shipped manifest", () => {
+  test("validates the manifest", () => {
     const parsed = validateManifest(portfolioManifest);
     expect(parsed.projects).toHaveLength(7);
     expect(new Set(parsed.projects.map((project) => project.id)).size).toBe(7);
@@ -41,15 +41,11 @@ describe("portfolio manifest", () => {
     expect(() => validateManifest(invalid)).toThrow(ManifestError);
   });
 
-  test("keeps client provenance explicit", () => {
+  test("keeps every project personal, open source, and complete", () => {
     const parsed = validateManifest(portfolioManifest);
-    const clientProjects = parsed.projects.filter(
-      (project) => project.provenanceKind === "client",
-    );
-    expect(clientProjects.map((project) => String(project.id)).sort()).toEqual([
-      "cloud-kitchen-erp",
-      "computer-lot",
-    ]);
+    expect(parsed.projects.every((project) => project.provenanceKind === "personal")).toBe(true);
+    expect(parsed.projects.every((project) => project.status === "complete")).toBe(true);
+    expect(parsed.projects.every((project) => project.provenance.includes("Open source"))).toBe(true);
   });
 });
 

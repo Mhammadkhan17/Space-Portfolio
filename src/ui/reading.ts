@@ -28,6 +28,7 @@ type Route =
 const STATUS_LABEL: Record<ProjectStatus, string> = {
   live: "Live",
   shipped: "Shipped",
+  complete: "Complete",
   "in-progress": "In progress",
 };
 
@@ -202,7 +203,7 @@ function statusLine(project: ProjectSpec): HTMLElement {
     el("span", "reading-chip", PROVENANCE_LABEL[project.provenanceKind]),
     el("span", "reading-chip", STATUS_LABEL[project.status]),
     el("span", undefined, project.industry),
-    el("span", undefined, project.duration),
+    el("span", undefined, project.scope),
   );
   return line;
 }
@@ -230,7 +231,7 @@ function buildWorkIndex(manifest: PortfolioManifest): HTMLElement {
     el(
       "p",
       "reading-lede",
-      "Every project states its provenance. Some are personal, one was a team build, and two are client systems I cannot name. No invented logos, no borrowed quotes, no numbers I cannot stand behind.",
+      "Every project here is a personal, open-source build. Each case study states what the project does, what it actually implements, and what it deliberately does not. No invented logos, borrowed quotes, or client claims.",
     ),
   );
   wrap.append(header);
@@ -389,7 +390,7 @@ function buildAbout(): HTMLElement {
     el(
       "p",
       undefined,
-      "The case studies are not padded with invented logos or client quotes. Some are personal or educational, one was built with a team, and two are client systems I cannot name. Each case study says which, because proof you cannot trust is worse than no proof at all.",
+      "The case studies are not padded with invented logos or client quotes. Every project here is a personal, open-source build, and each case study says so. Proof you cannot trust is worse than no proof at all.",
     ),
     link(profile.livePortfolio, "Read the full portfolio", "reading-button", true),
   );

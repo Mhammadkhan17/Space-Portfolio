@@ -388,6 +388,82 @@ a {
   color: var(--paper-dim) !important;
 }
 
+.universe-nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: calc(var(--pad) * -1) calc(var(--pad) * -1) 0;
+  padding: 12px var(--pad);
+  background: transparent;
+  pointer-events: auto;
+}
+
+.universe-nav__brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.universe-nav__mark {
+  color: var(--paper);
+  font-family: var(--serif);
+  font-size: clamp(20px, 1.8vw, 28px);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.universe-nav__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-left: auto;
+}
+
+.universe-nav__links a {
+  color: var(--paper-soft);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.universe-nav__links a:hover,
+.universe-nav__links a:focus-visible {
+  color: var(--paper);
+}
+
+.universe-nav__external {
+  color: var(--paper-dim) !important;
+}
+
+.universe-nav__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.universe-nav__cta:hover,
+.universe-nav__cta:focus-visible {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--ink);
+}
+
 .stage {
   position: relative;
   min-height: 0;
@@ -1086,6 +1162,14 @@ a {
     --panel: min(360px, 42vw);
   }
 
+  .universe-nav {
+    gap: 12px;
+  }
+
+  .universe-nav__links {
+    gap: 6px 14px;
+  }
+
   .masthead__meta-line {
     display: none;
   }
@@ -1106,6 +1190,27 @@ a {
 @media (max-width: 760px) {
   :root {
     --pad: 16px;
+  }
+
+  .universe-nav {
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 10px 16px;
+  }
+
+  .universe-nav__links {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    gap: 8px 12px;
+  }
+
+  .universe-nav__cta {
+    margin-left: auto;
+  }
+
+  .universe-nav__external {
+    display: none;
   }
 
   .ui-shell {
@@ -2194,4 +2299,11 @@ textarea.reading-field__input {
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
   }
+}
+
+@media (max-width: 460px) {
+  .universe-nav__cta {
+    display: none;
+  }
+
 }

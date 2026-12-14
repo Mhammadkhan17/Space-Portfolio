@@ -190,6 +190,7 @@ export interface AppHandle {
   readonly a11y: A11yHandle;
   readonly runtime: ProjectRuntime;
   readonly ui: PortfolioUi;
+  setPaused(paused: boolean): void;
   dispose(): void;
 }
 
@@ -209,12 +210,12 @@ export function bootApp(options: BootOptions): AppHandle {
   });
 
   if (gl === null) {
-    throw new Error("RESIDUAL requires WebGL2.");
+    throw new Error("DEAIDEV Lab requires WebGL2.");
   }
 
   const floatColorBuffer = gl.getExtension("EXT_color_buffer_float");
   if (floatColorBuffer === null) {
-    throw new Error("RESIDUAL requires EXT_color_buffer_float.");
+    throw new Error("DEAIDEV Lab requires EXT_color_buffer_float.");
   }
 
   gl.disable(gl.DEPTH_TEST);
@@ -270,11 +271,6 @@ export function bootApp(options: BootOptions): AppHandle {
     scrollStation: 0,
     focusIndex: 0,
     bodyCount: compiled.projectCount,
-  };
-
-  const setReducedMotion = (enabled: boolean): void => {
-    reducedMotion = enabled;
-    frameState.reducedMotion = enabled ? 1 : 0;
   };
 
   const viewport = new ViewportTracker(canvas, (next) => {
@@ -469,12 +465,11 @@ export function bootApp(options: BootOptions): AppHandle {
     indenter,
     a11y,
     onFocusProject: scrollToStation,
-    setReducedMotion,
-    initialReducedMotion: reducedMotion,
   });
   const scheduler = new FixedStepScheduler();
   let frameId = 0;
   let running = true;
+  let paused = false;
   let simTime = 0;
   let frameIndex = 0;
 
@@ -530,7 +525,7 @@ export function bootApp(options: BootOptions): AppHandle {
   };
 
   const renderFrame = (nowMs: number): void => {
-    if (!running) {
+    if (!running || paused) {
       return;
     }
 
@@ -665,6 +660,18 @@ export function bootApp(options: BootOptions): AppHandle {
     a11y,
     runtime,
     ui,
+    setPaused(next: boolean): void {
+      if (!running || paused === next) {
+        return;
+      }
+      paused = next;
+      if (paused) {
+        cancelAnimationFrame(frameId);
+        frameId = 0;
+      } else {
+        frameId = requestAnimationFrame(renderFrame);
+      }
+    },
     dispose(): void {
       if (!running) {
         return;

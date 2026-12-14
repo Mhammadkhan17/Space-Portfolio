@@ -1,6 +1,6 @@
 ---
-name: RESIDUAL
-description: A photoelastic engineering portfolio where live material response is the navigation and inspection surface.
+name: DEAIDEV Lab
+description: An interactive portfolio where a photoelastic galaxy leads into a written, provenance-aware case-study layer.
 colors:
   ink: "#07080b"
   ink-soft: "#0a0d12"
@@ -12,6 +12,10 @@ colors:
   line: "rgba(154, 165, 177, 0.16)"
   line-strong: "rgba(154, 165, 177, 0.30)"
   glass: "rgba(9, 12, 17, 0.68)"
+  reading-tar: "#121314"
+  reading-chalk: "#f2efe6"
+  reading-orange: "#f15a24"
+  reading-orange-deep: "#c84212"
 typography:
   display:
     fontFamily: "Newsreader, Iowan Old Style, Palatino Linotype, Palatino, Georgia, serif"
@@ -140,27 +144,29 @@ components:
     width: "100%"
 ---
 
-# Design System: RESIDUAL
+# Design System: DEAIDEV Lab
 
 ## Overview
 
-**Creative North Star: "The Optical Bench"**
+**Creative North Star: "The Optical Bench Meets The Rigging Loft"**
 
-RESIDUAL is a specimen bench, not a portfolio grid. The screen behaves like a dark optical table: a live photoelastic continuum carries the work, while small instruments around its edge let a visitor inspect one specimen at a time. The composition is calm because the field is alive; the interface stays quiet so the material can be read.
+DEAIDEV Lab has two surfaces with one job: move a visitor from curiosity to trust to contact. The **galaxy** is the optical bench: a live photoelastic continuum carries the work, while small instruments around its edge let a visitor inspect one world at a time. The **reading layer** is the rigging loft: paper, tar ink, hi-vis orange, editorial serif headlines, and plain HTML case studies.
 
-The system pairs an editorial serif with a technical sans and monospace measurements. Surfaces are square, thin, and glassy only where inspection happens. Color is almost entirely achromatic, with slate-blue contours and silver hairlines carrying state. The page should feel engineered, not decorated.
+The galaxy pairs an editorial serif with a technical sans and monospace measurements. Surfaces are square, thin, and glassy only where inspection happens. Color is almost entirely achromatic, with slate-blue contours and silver hairlines carrying state. The reading layer deliberately leaves the dark field for warm paper so long-form work is comfortable to read. The page should feel engineered, not decorated.
 
 **Key Characteristics:**
 - Full-bleed obsidian field with a faint surveyed grid and live photoelastic contours.
-- Anchored specimen markers, a lower-left project index, and a right-side inspection panel.
+- A quiet brand lockup and scroll cue during the opening; specimen markers, a lower-left project index, and a right-side inspection panel appear once the field settles into spheres.
 - Newsreader for work, Archivo for explanation, system mono for measurement.
 - Square geometry, hairline borders, no cards and no rounded corners.
-- One accentless palette: paper, silver, slate, and near-black.
+- Galaxy palette is accentless: paper, silver, slate, and near-black.
+- Reading palette is warm and editorial: chalk paper, tar ink, hi-vis orange.
 - Motion is restrained: panel fades, marker lifts, and the field responds physically.
+- Reading routes are plain HTML, hash-routed, and independent of WebGL or motion.
 
 ## Colors
 
-The palette is an optical instrument: near-black ground, silver text, slate contours, and paper for the active state.
+The galaxy palette is an optical instrument: near-black ground, silver text, slate contours, and paper for the active state. The reading layer swaps that instrument palette for rigging-loft paper, tar ink, and hi-vis orange.
 
 ### Primary
 - **Instrument Paper** (#e8eaed): Primary text, active marker nodes, and the fill of the live-link button. It is the brightest signal and appears sparingly.
@@ -177,10 +183,18 @@ The palette is an optical instrument: near-black ground, silver text, slate cont
 - **Hairline** (rgba(154, 165, 177, 0.16)): Resting borders and dividers.
 - **Hairline Strong** (rgba(154, 165, 177, 0.30)): Active borders, index top rule, and focus-adjacent seams.
 
-### Named Rules
-**The No Warm Accent Rule.** There is no orange, red, amber, or rainbow accent. Photoelastic color is expressed as monochrome slate contours, never as a decorative gradient story.
+### Reading Palette
+- **Rigging Chalk** (#f2efe6): The reading-layer ground and the primary light surface.
+- **Tar Ink** (#121314): Reading-layer text, structural rules, and dark callout blocks.
+- **Hi-Vis Orange** (#f15a24): Reading-layer accent for links, eyebrows, primary actions, and provenance signals.
+- **Hi-Vis Deep** (#c84212): Hover and small-text orange where the brighter value would vibrate.
 
-**The Paper Is The Signal Rule.** Paper is reserved for the active state, the primary button, and the most important line of text. If paper appears everywhere, the state has no meaning.
+### Named Rules
+**The No Warm Accent Rule (Galaxy).** There is no orange, red, amber, or rainbow accent inside the photoelastic galaxy. Photoelastic color is expressed as monochrome slate contours, never as a decorative gradient story.
+
+**The Paper Is The Signal Rule.** In the galaxy, paper is reserved for the active state, the primary button, and the most important line of text. If paper appears everywhere, the state has no meaning.
+
+**The Reading Is Paper Rule.** Once a visitor enters `#/work`, `#/about`, or `#/contact`, the ground becomes chalk and the accent becomes hi-vis orange. Never render long-form reading on the dark field.
 
 ## Typography
 
@@ -192,7 +206,7 @@ The palette is an optical instrument: near-black ground, silver text, slate cont
 
 ### Hierarchy
 - **Display** (400, clamp(30px, 2.6vw, 44px), 0.96): Project titles in the inspection panel. Tight, quiet, and large enough to anchor the panel.
-- **Headline** (400, clamp(20px, 1.8vw, 28px), 1.0, 0.14em uppercase): The RESIDUAL masthead. It reads as a stamped instrument label, not a marketing hero.
+- **Headline** (400, clamp(20px, 1.8vw, 28px), 1.0, 0.14em uppercase): The DEAIDEV / Lab masthead. It reads as a stamped instrument label, not a marketing hero.
 - **Title** (400, 15px, 1.05): Specimen marker titles and project-index titles. Compact enough to sit over the field.
 - **Body** (400, 13px, 1.6): Summaries and detail text, capped near 52ch inside the panel.
 - **Metric** (400, clamp(20px, 1.8vw, 28px), 1.0, -0.02em): Live signal values. Tabular numerals keep the panel from twitching.
@@ -202,21 +216,34 @@ The palette is an optical instrument: near-black ground, silver text, slate cont
 - **Detail** (400, 12px, 1.5): Project detail bullets and fallback detail copy.
 - **Index Title** (400, 14px, 1.1): Lower-left project-index rows.
 - **Fallback Title** (400, clamp(24px, 2.4vw, 36px), 1.0): Project names on the fallback page.
-- **Fallback Display** (400, clamp(34px, 5vw, 72px), 1.0, 0.14em uppercase): The fallback page's RESIDUAL masthead.
+- **Fallback Display** (400, clamp(34px, 5vw, 72px), 1.0, 0.14em uppercase): The fallback page's DEAIDEV / Lab masthead.
 - **Mobile Display** (400, clamp(26px, 7vw, 34px), 0.96): Project titles inside the mobile bottom sheet.
+
+### Reading Layer Type
+- **Reading Display** (400, clamp(42px, 7vw, 88px), 0.94, -0.035em): Page titles on `/work`, `/about`, and `/contact`.
+- **Reading Lede** (300, clamp(19px, 2vw, 25px), 1.45): The one-paragraph argument under a page title.
+- **Reading Body** (300, clamp(18px, 1.7vw, 21px), 1.65): Case-study prose, capped near 68ch.
+- **Reading Meta** (400, 9px, 0.12em uppercase mono): Provenance chips, industry, duration, breadcrumbs, and section labels.
 
 ### Named Rules
 **The Two-Voice Rule.** Newsreader names the work; Archivo explains it; monospace measures it. Do not set body paragraphs in the serif or data in the sans.
 
-**The No Eyebrow Rule.** No kicker, eyebrow, or small all-caps line sits above a major heading. The detail panel opens directly on the project title. Small mono labels belong below or beside content, not as a preface to it.
+**The No Eyebrow Rule (Galaxy).** No kicker or eyebrow sits above a major heading in the galaxy. The detail panel opens directly on the project title. The reading layer may use a mono eyebrow above a page title because it carries route, provenance, or section context.
 
 ## Layout
 
-The page is a fixed full-viewport field with a two-row shell: masthead at the top, stage below. The stage holds three spatial zones: anchored specimen markers over the field, a project index at the lower left, and a detail panel at the right. The field is never boxed; the interface floats over it.
+The page is a fixed full-viewport field with a two-row shell: brand lockup at the top, stage below. The stage holds anchored specimen markers, a lower-left project index, and a detail panel at the right. The field is never boxed; the interface floats over it.
+
+The opening field is deliberately quiet: the brand lockup and a centered “Scroll to view” cue are the only persistent chrome. Once the field transitions into the sphere corridor, the project index and specimen markers appear. Scrolling back into the opening field hides them again.
 
 Desktop uses `clamp(18px, 2.4vw, 42px)` page padding, a `clamp(190px, 18vw, 260px)` index, and a `clamp(320px, 27vw, 430px)` detail panel. The panel runs from `clamp(92px, 14vh, 160px)` to `clamp(52px, 8vh, 96px)`. Markers are projected from the specimen domain with cover-fit math, so they stay attached to their inclusions across aspect ratios.
 
-At `980px`, the masthead meta and stage hint disappear and the panel narrows. At `760px`, the index becomes a fixed bottom strip, the detail panel becomes a bottom sheet, and marker metrics hide. At `460px`, signal charts stack and chart height is capped. The fallback page uses the same tokens in a scrolling single-column or auto-fit grid.
+At `980px`, the detail panel narrows. At `760px`, the index becomes a fixed bottom strip, the detail panel becomes a bottom sheet, and marker metrics hide. At `460px`, signal charts stack and chart height is capped. The fallback page uses the same tokens in a scrolling single-column or auto-fit grid.
+
+### Reading Layout
+The reading layer is a fixed, independently scrolling paper surface. A sticky header holds the DEAIDEV / Lab mark, Work / About / Contact navigation, and a dark contact CTA. The main column is max `1120px` (articles `900px`, contact `780px`) with generous page padding.
+
+Case studies use a header block, a two-column key-decisions/stack grid, then full-width sections for problem, approach, result, context, trade-offs, and reflection. The article ends with a dark callout, three related projects, and a shared footer. At `760px`, the header wraps to two rows, the decision grid and footer stack, and the tools table becomes single-column.
 
 Spacing follows a small instrument scale: 4, 8, 12, 18, 24, with page padding as the outer frame. Borders carry rhythm more than gaps do; the system prefers a hairline rule to a large empty gutter.
 
@@ -257,7 +284,7 @@ The form language is a technical drawing set: square corners, one-pixel borders,
 - **Style:** Lower-left nav with a hairline-strong top rule and square rows separated by hairlines.
 - **Default:** Paper-dim text, slate numbers, serif title, mono year.
 - **Hover / Focus / Active:** Text moves to paper, the active row receives `aria-current="true"` and `aria-expanded="true"`.
-- **Mobile:** Becomes a fixed bottom strip with three equal columns and no year.
+- **Mobile:** Becomes a fixed bottom strip with horizontally scrolling project rows and no year.
 
 ### Detail Panel
 - **Corner Style:** Square.
@@ -271,9 +298,17 @@ The form language is a technical drawing set: square corners, one-pixel borders,
 - **Behavior:** Primary and secondary values update at 30Hz; marker metrics at 15Hz; the trace keeps the most recent 96 points.
 - **State:** At rest, the panel shows em dashes and a small neutral state diamond. Values replace them as telemetry arrives.
 
+### Reading Components
+- **Reading button:** Square, 40px minimum height, 1px tar border, mono uppercase label. Primary is hi-vis orange with tar text.
+- **Provenance chip:** 1px tar border, mono 8px label. Values are Personal, Team, or Client; never a logo wall.
+- **Work card:** Index number in orange, industry in mono, serif title, status/provenance chips, outcome line, then case-study and live/source actions.
+- **Case-study section:** Mono orange section label, serif prose at 68ch, hairline rules between sections.
+- **Contact form:** Transparent paper fields with tar rules; submit creates a pre-filled mailto draft and states that nothing is sent by the page.
+- **Footer:** Two columns on desktop, stacked on mobile, with the identity summary, connect links, and a fine-print line explaining the Lab/portfolio relationship.
+
 ### Fallback Page
-- **Style:** Scrolling obsidian page with the masthead, a plain note, and an auto-fit project list.
-- **Behavior:** Replaces the field when WebGL2 or `EXT_color_buffer_float` is unavailable. Content and safe links remain available in HTML.
+- **Style:** Scrolling obsidian page with the masthead, identity, a plain note, navigation, and an auto-fit project list.
+- **Behavior:** Replaces the field when WebGL2 or `EXT_color_buffer_float` is unavailable. Case-study links, provenance, and contact links remain available in HTML.
 - **Reason:** The continuum is the primary artifact, but it is not a gate on the work.
 
 ## Do's and Don'ts
@@ -281,15 +316,16 @@ The form language is a technical drawing set: square corners, one-pixel borders,
 ### Do:
 - **Do** keep the field readable under text: use glass only on overlays and keep the canvas free of blur.
 - **Do** use paper for the active state and silver for secondary emphasis; let slate carry the contours.
+- **Do** move long-form reading onto chalk paper with tar ink; keep the galaxy for entry and inspection.
 - **Do** keep corners square and borders at 1px. The system's precision comes from the hairline.
-- **Do** label synthetic work as a sample study and handle missing links explicitly.
-- **Do** preserve the HTML fallback and the screen-reader project list when WebGL fails.
+- **Do** label provenance explicitly: personal, team, or client. Label confidential work as confidential.
+- **Do** handle missing links and preserve the HTML fallback and screen-reader project list when WebGL fails.
 - **Do** honor reduced motion by removing decorative transitions while keeping the field usable.
 
 ### Don't:
-- **Don't** introduce orange, red, amber, or rainbow photoelastic color; the field is monochrome slate.
+- **Don't** introduce orange, red, amber, or rainbow photoelastic color inside the galaxy; the field is monochrome slate.
+- **Don't** put long-form case studies on the dark galaxy surface.
 - **Don't** add dashboard chrome, card grids, pill buttons, or rounded panels.
-- **Don't** put an eyebrow or kicker above a major heading.
-- **Don't** use a bright accent for decoration; paper and silver are state, not ornament.
-- **Don't** invent metrics, customers, or production claims that are not in the content record.
+- **Don't** use a bright accent for decoration; paper and silver are state, and orange is a reading action/provenance signal.
+- **Don't** invent metrics, customers, logos, or production claims that are not in the content record.
 - **Don't** let hover-only inspection be the only path; keyboard, index, and fallback must all work.

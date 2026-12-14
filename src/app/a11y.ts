@@ -1,3 +1,4 @@
+import { profile } from "../content/profile";
 import type { PortfolioManifest } from "../content/schema";
 
 export interface A11yHandle {
@@ -14,8 +15,8 @@ export function installA11y(
 ): A11yHandle {
   const id = nextId;
   nextId += 1;
-  const titleId = `residual-a11y-title-${id}`;
-  const instructionsId = `residual-a11y-instructions-${id}`;
+  const titleId = `deaidev-a11y-title-${id}`;
+  const instructionsId = `deaidev-a11y-instructions-${id}`;
 
   const section = document.createElement("section");
   section.className = "sr-only";
@@ -24,12 +25,25 @@ export function installA11y(
 
   const title = document.createElement("h1");
   title.id = titleId;
-  title.textContent = "RESIDUAL";
+  title.textContent = `${profile.brand} / ${profile.lab}`;
 
   const instructions = document.createElement("p");
   instructions.id = instructionsId;
   instructions.textContent =
-    "A photoelastic web developer portfolio. Use the project index or specimen markers to inspect work. Hover or focus a marker to preview, click to pin, or hold a specimen until it yields to open its public link. Arrow keys move the indenter; Space applies load.";
+    "An interactive portfolio for Hammad Khan. After the opening field settles, use the project index or specimen markers to inspect work. Hover or focus a marker to preview, click to pin, or open a case study for the written portfolio. Arrow keys move the indenter; Space applies load.";
+
+  const nav = document.createElement("nav");
+  nav.setAttribute("aria-label", "Portfolio pages");
+  for (const [href, label] of [
+    ["#/work", "Work"],
+    ["#/about", "About"],
+    ["#/contact", "Contact"],
+  ] as const) {
+    const anchor = document.createElement("a");
+    anchor.href = href;
+    anchor.textContent = label;
+    nav.append(anchor);
+  }
 
   const list = document.createElement("ul");
 
@@ -41,7 +55,7 @@ export function installA11y(
     heading.textContent = project.title;
 
     const meta = document.createElement("p");
-    meta.textContent = `${project.role} - ${project.year} - ${project.provenance} - ${project.subtitle}`;
+    meta.textContent = `${project.role} - ${project.year} - ${project.provenance} - ${project.status} - ${project.industry} - ${project.duration} - ${project.subtitle}`;
 
     const summary = document.createElement("p");
     summary.textContent = project.summary;
@@ -62,7 +76,11 @@ export function installA11y(
     const telemetry = document.createElement("p");
     telemetry.textContent = `${project.telemetry.primaryLabel} / ${project.telemetry.secondaryLabel} (${project.telemetry.unit} / ${project.telemetry.secondaryUnit})`;
 
-    article.append(heading, meta, summary, outcome, stack, details, telemetry);
+    const caseStudy = document.createElement("a");
+    caseStudy.href = `#/work/${project.id}`;
+    caseStudy.textContent = "Read case study";
+
+    article.append(heading, meta, summary, outcome, stack, details, telemetry, caseStudy);
 
     item.append(article);
     list.append(item);
@@ -78,7 +96,7 @@ export function installA11y(
   announcement.setAttribute("aria-live", "assertive");
   announcement.setAttribute("aria-atomic", "true");
 
-  section.append(title, instructions, list, status, announcement);
+  section.append(title, instructions, nav, list, status, announcement);
   root.append(section);
 
   let disposed = false;

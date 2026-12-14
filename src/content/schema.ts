@@ -65,6 +65,18 @@ export interface ProjectTelemetry {
   readonly secondaryUnit: string;
 }
 
+export type ProvenanceKind = "personal" | "team" | "client";
+export type ProjectStatus = "live" | "shipped" | "in-progress";
+
+export interface ProjectCaseStudy {
+  readonly problem: string;
+  readonly approach: readonly string[];
+  readonly result: readonly string[];
+  readonly context: string;
+  readonly tradeoffs: readonly string[];
+  readonly reflection: string;
+}
+
 export interface ProjectSpec {
   readonly id: ProjectId;
   readonly title: string;
@@ -74,15 +86,19 @@ export interface ProjectSpec {
   readonly outcome: string;
   readonly stack: readonly string[];
   readonly provenance: string;
+  readonly provenanceKind: ProvenanceKind;
+  readonly status: ProjectStatus;
+  readonly duration: string;
+  readonly industry: string;
   readonly details: readonly string[];
   readonly year: number;
   readonly links: readonly ProjectLink[];
+  readonly caseStudy: ProjectCaseStudy;
   readonly material: MaterialSpec;
   readonly shape: InclusionShape;
   readonly stateMachine: StateMachineSpec;
   readonly telemetry: ProjectTelemetry;
   readonly placementSeed: number;
-  readonly sample?: boolean;
 }
 
 export interface SpecimenSpec {
@@ -151,6 +167,17 @@ function expectString(
     fail(path, `expected length ${minLength}..${maxLength}, received ${value.length}`);
   }
   return value;
+}
+
+function expectEnum<T extends string>(
+  value: unknown,
+  path: string,
+  allowed: readonly T[],
+): T {
+  if (typeof value !== "string" || !allowed.includes(value as T)) {
+    fail(path, `expected one of ${allowed.map((entry) => `"${entry}"`).join(", ")}`);
+  }
+  return value as T;
 }
 
 function expectFiniteNumber(value: unknown, path: string): number {
@@ -342,6 +369,36 @@ function validateTelemetry(value: unknown, path: string): ProjectTelemetry {
   };
 }
 
+function validateStringList(
+  value: unknown,
+  path: string,
+  minLength: number,
+  maxLength: number,
+  maxEntryLength: number,
+): readonly string[] {
+  return expectArray(value, path, minLength, maxLength).map((entry, index) =>
+    expectString(entry, `${path}[${index}]`, 1, maxEntryLength),
+  );
+}
+
+function validateCaseStudy(value: unknown, path: string): ProjectCaseStudy {
+  const record = expectRecord(value, path);
+  return {
+    problem: expectString(record.problem, `${path}.problem`, 1, 1600),
+    approach: validateStringList(record.approach, `${path}.approach`, 1, 6, 600),
+    result: validateStringList(record.result, `${path}.result`, 1, 6, 600),
+    context: expectString(record.context, `${path}.context`, 1, 1600),
+    tradeoffs: validateStringList(
+      record.tradeoffs,
+      `${path}.tradeoffs`,
+      1,
+      8,
+      700,
+    ),
+    reflection: expectString(record.reflection, `${path}.reflection`, 1, 1600),
+  };
+}
+
 function validateProject(value: unknown, path: string): ProjectSpec {
   const record = expectRecord(value, path);
   const idValue = expectString(record.id, `${path}.id`, 1, 64);
@@ -361,12 +418,25 @@ function validateProject(value: unknown, path: string): ProjectSpec {
         expectString(entry, `${path}.stack[${index}]`, 1, 40),
     ),
     provenance: expectString(record.provenance, `${path}.provenance`, 1, 80),
+    provenanceKind: expectEnum(record.provenanceKind, `${path}.provenanceKind`, [
+      "personal",
+      "team",
+      "client",
+    ] as const),
+    status: expectEnum(record.status, `${path}.status`, [
+      "live",
+      "shipped",
+      "in-progress",
+    ] as const),
+    duration: expectString(record.duration, `${path}.duration`, 1, 60),
+    industry: expectString(record.industry, `${path}.industry`, 1, 80),
     details: expectArray(record.details, `${path}.details`, 1, 4).map(
       (detail, index) =>
         expectString(detail, `${path}.details[${index}]`, 1, 220),
     ),
     year: expectInteger(record.year, `${path}.year`),
     links: validateLinks(record.links, `${path}.links`),
+    caseStudy: validateCaseStudy(record.caseStudy, `${path}.caseStudy`),
     material: validateMaterial(record.material, `${path}.material`),
     shape: validateShape(record.shape, `${path}.shape`),
     stateMachine: validateStateMachine(record.stateMachine, `${path}.stateMachine`),

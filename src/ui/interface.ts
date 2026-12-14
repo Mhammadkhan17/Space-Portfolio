@@ -11,6 +11,7 @@ import {
 import { resolveOpenableHref } from "../app/links";
 import { clamp } from "../core/math";
 import type { CompiledContent } from "../content/compile";
+import { profile } from "../content/profile";
 import type {
   PortfolioManifest,
   ProjectSpec,
@@ -24,8 +25,6 @@ export interface PortfolioUiOptions {
   readonly indenter: IndenterController;
   readonly a11y: A11yHandle;
   readonly onFocusProject?: (index: number) => void;
-  readonly setReducedMotion?: (enabled: boolean) => void;
-  readonly initialReducedMotion?: boolean;
 }
 
 export interface PortfolioUi {
@@ -89,6 +88,21 @@ function el<K extends keyof HTMLElementTagNameMap>(
   }
   if (text !== undefined) {
     node.textContent = text;
+  }
+  return node;
+}
+
+function anchor(
+  href: string,
+  label: string,
+  className?: string,
+  external = false,
+): HTMLAnchorElement {
+  const node = el("a", className, label);
+  node.href = href;
+  if (external) {
+    node.target = "_blank";
+    node.rel = "noopener noreferrer";
   }
   return node;
 }
@@ -206,15 +220,7 @@ function buildTraceChart(): TraceChart {
 }
 
 export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
-  const {
-    root,
-    manifest,
-    compiled,
-    indenter,
-    a11y,
-    setReducedMotion,
-    initialReducedMotion,
-  } = options;
+  const { root, manifest, compiled, indenter, a11y } = options;
   const canvas = indenter.canvas;
   const controller = new AbortController();
   const { signal } = controller;
@@ -225,25 +231,21 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
   const shell = el("div", "ui-shell");
   const masthead = el("header", "masthead");
   const brand = el("div", "masthead__brand");
-  const mark = el("p", "masthead__mark", "RESIDUAL");
+  const mark = el("p", "masthead__mark", `${profile.brand} / ${profile.lab}`);
   const brandLine = el(
     "p",
     "masthead__line",
-    "A web developer portfolio across seven cosmic project worlds",
+    `${profile.name} — ${profile.role}. An interactive front door to seven shipped builds.`,
   );
   brand.append(mark, brandLine);
-
-  const meta = el("div", "masthead__meta");
-  meta.append(
-    el("p", "masthead__meta-line", "Selected builds / 2026"),
-    el("p", "masthead__meta-line", "Scroll to travel · Move to probe"),
-  );
-  masthead.append(brand, meta);
+  masthead.append(brand);
 
   const stage = el("div", "stage");
   const markerLayer = el("div", "markers");
   const index = el("nav", "project-index");
   index.setAttribute("aria-label", "Project index");
+  index.setAttribute("aria-hidden", "true");
+  index.toggleAttribute("inert", true);
   const indexLabel = el("p", "project-index__label", "Selected work");
   const indexList = el("ol", "project-index__list");
   index.append(indexLabel, indexList);
@@ -304,39 +306,15 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
     actions,
   );
 
-  const hint = el(
-    "p",
-    "stage-hint",
-    "Scroll into the galaxy. Hover a world to inspect it. Click a world to open its live demo.",
-  );
-
-  let reducedMotionEnabled = initialReducedMotion ?? false;
   let hoverPosition = { x: 0, y: 0 };
 
-  const scrollProgress = el("div", "scroll-progress");
-  const worldBadge = el("div", "world-badge");
+  const scrollHint = el("p", "scroll-hint", "Scroll to view");
+  scrollHint.setAttribute("aria-hidden", "true");
   const bodyTooltip = el("div", "body-tooltip");
-  const reducedMotionToggle = el("button", "reduced-motion-toggle");
-  const fallbackList = el("div", "fallback-list");
 
-  stage.append(markerLayer, index, detail, hint, scrollProgress, worldBadge, bodyTooltip);
+  stage.append(markerLayer, index, detail, scrollHint, bodyTooltip);
   shell.append(masthead, stage);
   root.replaceChildren(grid, shell);
-
-  reducedMotionToggle.type = "button";
-  reducedMotionToggle.setAttribute("aria-pressed", reducedMotionEnabled ? "true" : "false");
-  reducedMotionToggle.textContent = reducedMotionEnabled
-    ? "Disable reduced motion"
-    : "Enable reduced motion";
-  masthead.append(reducedMotionToggle);
-  reducedMotionToggle.addEventListener("click", () => {
-    reducedMotionEnabled = !reducedMotionEnabled;
-    setReducedMotion?.(reducedMotionEnabled);
-    reducedMotionToggle.textContent = reducedMotionEnabled
-      ? "Disable reduced motion"
-      : "Enable reduced motion";
-    reducedMotionToggle.setAttribute("aria-pressed", reducedMotionEnabled ? "true" : "false");
-  });
 
   const markers: MarkerBinding[] = [];
   const indexBindings: IndexBinding[] = [];
@@ -345,6 +323,7 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
   let activeIndex = -1;
   let hoverIndex = -1;
   let pinnedIndex = -1;
+  let indexVisible = false;
   let hoverCloseTimer = 0;
   let lastTelemetryAt = 0;
   let lastMetricAt = 0;
@@ -398,9 +377,9 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
     detail.dataset.open = open ? "true" : "false";
     detail.setAttribute("aria-hidden", open ? "false" : "true");
     detail.toggleAttribute("inert", !open);
-    if (open) {
+    if (open && pinnedIndex >= 0) {
       closeButton.focus({ preventScroll: true });
-    } else if (focusTrigger) {
+    } else if (!open && focusTrigger) {
       focusTrigger.focus({ preventScroll: true });
     }
   };
@@ -431,11 +410,18 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
 
     const project = manifest.projects[index]!;
     title.textContent = project.title;
-    if (project.sample) {
-      const sampleBadge = el("span", "body-badge", "Sample study");
-      title.append(sampleBadge);
-    }
-    role.textContent = `${project.role} · ${project.year} · ${project.provenance}`;
+    title.append(
+      el(
+        "span",
+        "body-badge",
+        project.provenanceKind === "client"
+          ? "Client"
+          : project.provenanceKind === "team"
+            ? "Team"
+            : "Personal",
+      ),
+    );
+    role.textContent = `${project.role} · ${project.year} · ${project.industry} · ${project.duration} · ${project.provenance}`;
     summary.textContent = project.summary;
     outcomeText.textContent = project.outcome;
     stack.replaceChildren(
@@ -460,28 +446,15 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
         : "Creep recovery trace",
     );
 
-    linkActions.replaceChildren();
-    for (const link of project.links) {
-      const href = resolveOpenableHref(link.href);
+    linkActions.replaceChildren(
+      anchor(`#/work/${project.id}`, "Read case study", "button button--primary"),
+    );
+    for (const entry of project.links) {
+      const href = resolveOpenableHref(entry.href);
       if (href === null) {
         continue;
       }
-      const anchor = el(
-        "a",
-        linkActions.childElementCount === 0
-          ? "button button--primary"
-          : "button",
-        link.label,
-      );
-      anchor.href = href;
-      anchor.target = "_blank";
-      anchor.rel = "noopener noreferrer";
-      linkActions.append(anchor);
-    }
-    if (linkActions.childElementCount === 0) {
-      const unavailable = el("span", "button button--static", "No public link");
-      unavailable.setAttribute("aria-disabled", "true");
-      linkActions.append(unavailable);
+      linkActions.append(anchor(href, entry.label, "button", true));
     }
 
     tracePoints.length = 0;
@@ -742,6 +715,13 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
     );
     const showScene =
       introProgressForStation(camera.station) >= 0.72;
+    if (showScene !== indexVisible) {
+      indexVisible = showScene;
+      index.classList.toggle("is-visible", showScene);
+      index.setAttribute("aria-hidden", showScene ? "false" : "true");
+      index.toggleAttribute("inert", !showScene);
+      scrollHint.classList.toggle("is-hidden", showScene);
+    }
     const margin = viewport.cssWidth <= 760 ? 92 : 0;
     for (let projectIndex = 0; projectIndex < markers.length; projectIndex += 1) {
       const marker = markers[projectIndex]!;
@@ -855,21 +835,6 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
       viewportState = viewport;
       updateMarkers(runtime, viewport, time, camera);
 
-      const totalStations = Math.max(1, manifest.projects.length);
-      const progress = clamp(camera.station / totalStations, 0, 1);
-      scrollProgress.style.width = `${progress * 100}%`;
-
-      const focusIndex = focusIndexForStation(
-        camera.station,
-        manifest.projects.length,
-      );
-      worldBadge.textContent =
-        introProgressForStation(camera.station) < 0.72
-          ? "Galaxy"
-          : focusIndex >= 0 && focusIndex < manifest.projects.length
-            ? `Focused world: ${manifest.projects[focusIndex]!.title}`
-            : "Galaxy";
-
       if (hoverIndex >= 0 && hoverIndex < manifest.projects.length) {
         const project = manifest.projects[hoverIndex]!;
         bodyTooltip.textContent = project.title;
@@ -879,17 +844,6 @@ export function installPortfolioUi(options: PortfolioUiOptions): PortfolioUi {
       } else {
         bodyTooltip.style.display = "none";
       }
-
-      fallbackList.replaceChildren(
-        ...manifest.projects
-          .filter(
-            (project) =>
-              project.links.every(
-                (link) => resolveOpenableHref(link.href) === null,
-              ),
-          )
-          .map((project) => el("span", "fallback-list__item", project.title)),
-      );
 
       if (activeIndex >= 0) {
         updateTelemetry(runtime, activeIndex, time);

@@ -19,6 +19,9 @@ build/
 agent-session/
 .agent-session/
 
+# Dependencies
+node_modules/
+
 # Lockfiles / metadata not part of the portfolio source
 skills-lock.json
 package-lock.json

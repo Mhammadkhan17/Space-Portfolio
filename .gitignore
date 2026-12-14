@@ -1,15 +1,24 @@
-# Ignore operating system / tooling directories
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
+
+# Environment / secrets
+.env*
+!.env.example
+
+# Build output (Vercel)
+dist/
+build/
+.vercel/
+
+# Agent tooling, skills and session transcripts
+.agents/
 .opencode/
+.impeccable/
+agent-session/
 .agent-session/
 
-# Ignore project metadata (not part of the portfolio itself)
-DESIGN-01.md
-PRODUCT.md
-
-# Ignore build outputs
-dist/
-
-# Ignore session transcripts
-agent-session/
-.vercel
-.env*
+# Lockfiles / metadata not part of the portfolio source
+skills-lock.json
+package-lock.json
